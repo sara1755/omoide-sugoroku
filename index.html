@@ -1,0 +1,1209 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>思い出人生ゲーム - リアルタイム同期版</title>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Hiragino Maru Gothic ProN', 'Rounded Mplus 1c', sans-serif; }
+    body {
+      background-color: #f7f9fc;
+      background-image: radial-gradient(#e0e7ff 15%, transparent 16%), radial-gradient(#e0e7ff 15%, transparent 16%);
+      background-size: 30px 30px;
+      background-position: 0 0, 15px 15px;
+      color: #2d3436;
+      padding: 20px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+    header { text-align: center; margin-bottom: 16px; }
+    .title-badge {
+      display: inline-block;
+      background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: 900;
+      padding: 3px 14px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+    h1 { font-size: 1.7rem; font-weight: 900; color: #2c3e50; }
+
+    .card {
+      background: white;
+      border-radius: 22px;
+      padding: 22px;
+      width: 100%;
+      max-width: 560px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.06);
+      margin-bottom: 16px;
+      border: 3px solid #eef2f7;
+    }
+    .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+    .field label { font-size: 0.82rem; font-weight: 900; color: #64748b; }
+    .field input, .field select {
+      padding: 11px 14px;
+      border: 2px solid #e2e8f0;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      outline: none;
+      background: #f8fafc;
+    }
+    .btn {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 14px;
+      font-size: 1rem;
+      font-weight: 900;
+      cursor: pointer;
+      color: white;
+      transition: all 0.1s;
+    }
+    .btn-primary { background: #6366f1; box-shadow: 0 4px 0 #4f46e5; }
+    .btn-success { background: #1dd1a1; box-shadow: 0 4px 0 #10ac84; }
+    .btn-add {
+      background: #f1f5f9;
+      color: #4f46e5;
+      border: 2px dashed #818cf8;
+      box-shadow: none;
+      padding: 11px;
+      font-size: 0.9rem;
+      margin-bottom: 12px;
+    }
+    .btn-retry {
+      background: #f59e0b;
+      box-shadow: 0 3px 0 #d97706;
+      padding: 8px 14px;
+      font-size: 0.82rem;
+      width: auto;
+      display: inline-block;
+    }
+    .btn:active { transform: translateY(2px); box-shadow: none; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
+
+    /* ロビー */
+    .room-badge {
+      display: inline-block;
+      background: #fef3c7;
+      color: #d97706;
+      font-size: 1.5rem;
+      font-weight: 900;
+      padding: 6px 22px;
+      border-radius: 999px;
+      letter-spacing: 3px;
+      margin: 6px 0;
+    }
+    .photo-count-badge {
+      display: inline-block;
+      background: #e0e7ff;
+      color: #4338ca;
+      font-size: 0.78rem;
+      font-weight: 900;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-left: 6px;
+    }
+    .photo-draft-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin: 10px 0 14px;
+    }
+    .photo-draft-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 8px;
+    }
+    .photo-draft-thumb {
+      width: 68px;
+      height: 68px;
+      object-fit: contain;
+      background: #e2e8f0;
+      border-radius: 10px;
+      flex-shrink: 0;
+    }
+    .photo-draft-input {
+      flex: 1;
+      padding: 9px 11px;
+      border: 2px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      outline: none;
+      background: white;
+    }
+    .btn-remove-photo {
+      background: #fee2e2;
+      color: #ef4444;
+      border: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      font-weight: 900;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .member-list { display: flex; flex-direction: column; gap: 8px; margin: 14px 0; }
+    .member-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #f8fafc;
+      padding: 10px 14px;
+      border-radius: 14px;
+      border: 2px solid #edf2f7;
+    }
+    .member-avatar { width: 42px; height: 42px; border-radius: 50%; background: #e2e8f0; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+
+    /* ローディング画面（％） */
+    #view-loading { display: none; text-align: center; }
+    .spinner {
+      width: 54px; height: 54px;
+      border: 6px solid #e0e7ff;
+      border-top-color: #6366f1;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin: 10px auto 18px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .progress-percent { font-size: 2.4rem; font-weight: 900; color: #6366f1; margin-bottom: 8px; }
+    .progress-bar-bg {
+      width: 100%; height: 18px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+    .progress-bar-fill {
+      height: 100%; width: 0%;
+      background: linear-gradient(90deg, #6366f1, #ff6b8b);
+      border-radius: 999px;
+      transition: width 0.4s ease;
+    }
+    .progress-msg { font-size: 0.95rem; font-weight: bold; color: #475569; }
+
+    /* ゲーム画面 */
+    #view-game { display: none; width: 100%; max-width: 900px; }
+    .dashboard {
+      background: white;
+      padding: 14px 18px;
+      border-radius: 20px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.06);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .players-bar { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+    .player-chip {
+      display: flex; align-items: center; gap: 6px;
+      padding: 6px 12px; border-radius: 12px;
+      background: #f1f5f9; border: 2px solid transparent;
+      font-size: 0.85rem; font-weight: 900;
+    }
+    .player-chip.active { background: #fff0f5; border-color: #ff6b8b; transform: scale(1.05); }
+    .player-chip.finished { background: #f3e8ff; border-color: #a855f7; opacity: 0.85; }
+    .dice-area { display: flex; align-items: center; justify-content: center; gap: 14px; padding-top: 6px; border-top: 2px dashed #f1f5f9; flex-wrap: wrap; }
+    .dice-box {
+      width: 50px; height: 50px;
+      background: white; border: 3px solid #cbd5e1; border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.7rem; font-weight: 900; color: #6366f1;
+    }
+    .dice-box.rolling { animation: shake 0.3s infinite alternate; }
+    @keyframes shake { 0% { transform: rotate(-15deg); } 100% { transform: rotate(15deg); } }
+
+    .result-banner {
+      display: none;
+      background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+      border: 3px solid #f59e0b;
+      border-radius: 16px;
+      padding: 14px;
+      text-align: center;
+      margin-top: 4px;
+    }
+    .result-banner h3 { color: #b45309; font-size: 1.1rem; margin-bottom: 8px; }
+    .ranking-list { display: flex; flex-direction: column; gap: 6px; max-width: 340px; margin: 0 auto; }
+    .ranking-row {
+      background: white;
+      padding: 6px 12px;
+      border-radius: 10px;
+      display: flex;
+      justify-content: space-between;
+      font-weight: 900;
+      font-size: 0.9rem;
+    }
+
+    .board-wrapper {
+      background: white;
+      padding: 24px 16px;
+      border-radius: 24px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.05);
+    }
+    .track-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 24px 10px;
+    }
+    @media (max-width: 600px) {
+      .track-grid { grid-template-columns: repeat(3, 1fr); gap: 20px 8px; }
+    }
+    .tile-card {
+      background: white;
+      border-radius: 14px;
+      padding: 8px;
+      min-height: 130px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border: 2.5px solid #e2e8f0;
+      cursor: pointer;
+    }
+    .tile-card.start { background: #ecfdf5; border-color: #10b981; }
+    .tile-card.goal { background: #f5f3ff; border-color: #8b5cf6; }
+    .tile-card.photo { border-color: #f472b6; background: #fdf2f8; }
+    .tile-card.quiz { border-color: #f59e0b; background: #fffbeb; }
+    .tile-card.mission { border-color: #ec4899; background: #fdf2f8; }
+    .tile-card.link { border-color: #38bdf8; background: #f0f9ff; }
+
+    .tile-badge {
+      font-size: 0.65rem; font-weight: 900;
+      padding: 2px 7px; border-radius: 999px;
+      background: #64748b; color: white;
+      display: inline-block; margin-bottom: 4px;
+    }
+    .tile-card.start .tile-badge { background: #10b981; }
+    .tile-card.goal .tile-badge { background: #8b5cf6; }
+    .tile-card.photo .tile-badge { background: #ec4899; }
+    .tile-card.quiz .tile-badge { background: #f59e0b; }
+    .tile-card.link .tile-badge { background: #0284c7; }
+
+    .tile-title { font-size: 0.78rem; font-weight: 900; line-height: 1.25; }
+    .tile-thumb {
+      width: 100%;
+      height: 62px;
+      object-fit: contain;
+      background: rgba(255,255,255,0.75);
+      border-radius: 6px;
+      margin-top: 5px;
+    }
+    .tile-pts { font-size: 0.7rem; font-weight: 900; color: #94a3b8; margin-top: 4px; }
+
+    .pawns-dock { position: absolute; bottom: 4px; right: 4px; display: flex; gap: 3px; }
+    .pawn { width: 16px; height: 22px; border-radius: 50% 50% 5px 5px; border: 2px solid white; box-shadow: 0 2px 4px rgba(0,0,0,0.3); }
+
+    /* 同期モーダル */
+    .modal-overlay {
+      position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+      background: rgba(15, 23, 42, 0.75); backdrop-filter: blur(4px);
+      display: flex; align-items: center; justify-content: center;
+      visibility: hidden; opacity: 0; transition: all 0.2s; z-index: 1000; padding: 16px;
+    }
+    .modal-overlay.active { visibility: visible; opacity: 1; }
+    .modal-card {
+      background: white; width: 100%; max-width: 440px;
+      border-radius: 24px; padding: 24px; text-align: center;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+      max-height: 90vh; overflow-y: auto;
+    }
+    .modal-img {
+      width: 100%;
+      max-height: 240px;
+      object-fit: contain;
+      background: #f8fafc;
+      border-radius: 12px;
+      margin: 10px 0;
+      border: 2px solid #f1f5f9;
+    }
+    .modal-mission {
+      background: #fff1f2; border: 2px dashed #fb7185;
+      border-radius: 12px; padding: 10px; margin: 12px 0;
+      font-size: 0.9rem; font-weight: 900; color: #e11d48;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="title-badge">MULTIPLAYER SYNC</div>
+    <h1>🎓 思い出人生ゲーム</h1>
+  </header>
+
+  <!-- 画面1: ルーム作成・入室 -->
+  <div class="card" id="view-auth">
+    <h2 style="font-size:1.15rem; margin-bottom:14px; text-align:center;">🎮 ルームに入る</h2>
+    <div class="field">
+      <label>あなたの名前:</label>
+      <input type="text" id="my-name" placeholder="例: さくら">
+    </div>
+    <div class="field">
+      <label>ルームコード（新しく部屋を作る場合は空欄）:</label>
+      <input type="text" id="input-room-code" placeholder="例: 1234">
+    </div>
+    <button class="btn btn-primary" onclick="handleEnterRoom()">部屋に入る / 新しく作る</button>
+  </div>
+
+  <!-- 画面2: 写真投稿＆待機ロビー -->
+  <div class="card" id="view-lobby" style="display:none;">
+    <div style="text-align:center; margin-bottom:14px;">
+      <p style="font-size:0.8rem; color:#64748b; font-weight:bold;">ルームコードをみんなに教えよう！</p>
+      <div class="room-badge" id="lobby-room-code">----</div>
+    </div>
+
+    <div id="upload-section">
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
+        <label style="font-size:0.85rem; font-weight:900; color:#475569;">
+          📷 思い出写真（推奨3〜10枚）
+        </label>
+        <span class="photo-count-badge" id="photo-count-label">現在 0 / 10 枚</span>
+      </div>
+
+      <input type="file" id="lobby-photo-input" accept="image/*" multiple style="display:none;" onchange="handlePhotosSelect(event)">
+      <button type="button" class="btn btn-add" id="btn-add-photo" onclick="document.getElementById('lobby-photo-input').click()">
+        ＋ 写真を追加する（複数まとめて選択OK）
+      </button>
+
+      <div class="photo-draft-list" id="photo-draft-list"></div>
+
+      <button class="btn btn-primary" id="btn-submit-photo" onclick="submitMyData()">準備完了！（写真を送信）</button>
+    </div>
+
+    <div id="host-options" style="display:none; margin-top:16px; padding-top:14px; border-top:2px dashed #e2e8f0;">
+      <div class="field">
+        <label>🎭 ゲームの雰囲気（ホスト設定）:</label>
+        <select id="tone-select">
+          <option value="funny">🤣 爆笑・ツッコミ系（ハプニング重視）</option>
+          <option value="emotional">🥺 エモい・お祝い系（絆や感動重視）</option>
+          <option value="mild">☕ マイルド安心系（平和な日常）</option>
+        </select>
+      </div>
+    </div>
+
+    <h3 style="font-size:0.9rem; margin-top:16px; color:#475569;">👥 参加メンバー</h3>
+    <div class="member-list" id="lobby-member-list"></div>
+
+    <button class="btn btn-success" id="btn-start-game" style="display:none; margin-top:12px;" onclick="startGame()">
+      ✨ 全員の写真ですごろくを作成して開始！
+    </button>
+  </div>
+
+  <!-- 画面3: 同期ローディング画面（％） -->
+  <div class="card" id="view-loading">
+    <div class="spinner"></div>
+    <h2 style="font-size:1.15rem; margin-bottom:8px;">すごろく盤面を生成中...</h2>
+    <div class="progress-percent" id="progress-percent">0%</div>
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" id="progress-bar-fill"></div>
+    </div>
+    <p class="progress-msg" id="progress-msg">みんなの思い出を集めています...</p>
+  </div>
+
+  <!-- 画面4: 全員同期すごろくゲーム画面 -->
+  <div id="view-game">
+    <div class="dashboard">
+      <div class="players-bar" id="players-bar"></div>
+      <div class="dice-area">
+        <div class="dice-box" id="dice-view">🎲</div>
+        <div style="text-align:left;">
+          <div id="turn-label" style="font-size:0.9rem; font-weight:900; color:#6366f1; margin-bottom:4px;">待機中...</div>
+          <button class="btn btn-primary" id="btn-roll" style="padding:8px 18px; font-size:0.9rem;" onclick="rollDice()">サイコロを振る！</button>
+        </div>
+        <div id="host-regen-area" style="display:none; margin-left:auto;">
+          <button class="btn btn-retry" onclick="startGame()">🔄 AIで盤面を再生成</button>
+        </div>
+      </div>
+      <!-- 全員ゴール後の最終ランキング表示エリア -->
+      <div class="result-banner" id="result-banner">
+        <h3>🏆 全員ゴール！最終スコア発表 🏆</h3>
+        <div class="ranking-list" id="ranking-list"></div>
+      </div>
+    </div>
+
+    <div class="board-wrapper">
+      <div class="track-grid" id="board-grid"></div>
+    </div>
+  </div>
+
+  <!-- 同期イベントモーダル -->
+  <div class="modal-overlay" id="sync-modal">
+    <div class="modal-card">
+      <div id="modal-actor" style="font-size:0.8rem; font-weight:900; color:#6366f1; margin-bottom:4px;"></div>
+      <span class="tile-badge" id="modal-badge">イベント</span>
+      <h2 id="modal-title" style="font-size:1.3rem; margin:6px 0;">タイトル</h2>
+      <img id="modal-img" class="modal-img" style="display:none;" alt="photo">
+      <p id="modal-desc" style="font-size:0.92rem; color:#475569; line-height:1.5; margin-bottom:10px;"></p>
+      <div id="modal-mission" class="modal-mission" style="display:none;"></div>
+      <div id="modal-pts" style="font-size:1.2rem; font-weight:900; color:#ec4899; margin-bottom:16px;">+100 pt</div>
+      <button class="btn btn-primary" id="btn-close-modal" onclick="closeSyncedModal()">次へ進む！</button>
+    </div>
+  </div>
+
+  <script>
+    // -------------------------------------------------------------
+    // 【重要】ステップ1でメモした自分のFirebase設定に書き換えてください
+    // -------------------------------------------------------------
+   const firebaseConfig = {
+  apiKey: "AIzaSyBWH8kd2ioaVsJc2199PhnTviinlhtM2m0",
+  authDomain: "omoide-sugoroku-fddcf.firebaseapp.com",
+  databaseURL: "https://omoide-sugoroku-fddcf-default-rtdb.firebaseio.com/",
+  projectId: "omoide-sugoroku-fddcf",
+  storageBucket: "omoide-sugoroku-fddcf.firebasestorage.app",
+  messagingSenderId: "806795885645",
+  appId: "1:806795885645:web:deab3c177c23bf8c43f004",
+};
+
+   firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    const colors = ["#ff7675", "#74b9ff", "#1dd1a1", "#feca57", "#a29bfe", "#fd79a8"];
+    const MAX_PHOTOS_PER_USER = 10;
+
+    let currentRoomCode = null;
+    let myPlayerId = null;
+    let isHost = false;
+    let myDraftPhotos = [];
+    let geminiApiKey = "";
+    let roomState = null;
+
+    function compressImage(file) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.readAsDataURL(file);
+        reader.onload = (e) => {
+          const img = new Image();
+          img.src = e.target.result;
+          img.onload = () => {
+            const canvas = document.createElement("canvas");
+            const maxDim = 260;
+            let w = img.width, h = img.height;
+            if (w > h) {
+              if (w > maxDim) { h = Math.round(h * maxDim / w); w = maxDim; }
+            } else {
+              if (h > maxDim) { w = Math.round(w * maxDim / h); h = maxDim; }
+            }
+            canvas.width = w;
+            canvas.height = h;
+            canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+            const dataUrl = canvas.toDataURL("image/jpeg", 0.45);
+            resolve({ dataUrl, rawBase64: dataUrl.split(",")[1] });
+          };
+        };
+      });
+    }
+
+    async function handlePhotosSelect(e) {
+      const files = Array.from(e.target.files || []);
+      if (files.length === 0) return;
+
+      const remaining = MAX_PHOTOS_PER_USER - myDraftPhotos.length;
+      if (remaining <= 0) {
+        alert(`写真は1人最大${MAX_PHOTOS_PER_USER}枚までです。`);
+        e.target.value = "";
+        return;
+      }
+
+      const targetFiles = files.slice(0, remaining);
+      if (files.length > remaining) {
+        alert(`最大${MAX_PHOTOS_PER_USER}枚までのため、最初の${remaining}枚だけ追加します。`);
+      }
+
+      for (const file of targetFiles) {
+        const compressed = await compressImage(file);
+        myDraftPhotos.push({
+          id: "ph_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+          dataUrl: compressed.dataUrl,
+          rawBase64: compressed.rawBase64,
+          hint: ""
+        });
+      }
+
+      e.target.value = "";
+      renderDraftPhotos();
+    }
+
+    function updateDraftHint(photoId, text) {
+      const item = myDraftPhotos.find(p => p.id === photoId);
+      if (item) item.hint = text;
+    }
+
+    function removeDraftPhoto(photoId) {
+      myDraftPhotos = myDraftPhotos.filter(p => p.id !== photoId);
+      renderDraftPhotos();
+    }
+
+    function renderDraftPhotos() {
+      const listEl = document.getElementById("photo-draft-list");
+      const countLabel = document.getElementById("photo-count-label");
+      const addBtn = document.getElementById("btn-add-photo");
+
+      countLabel.innerText = `現在 ${myDraftPhotos.length} / ${MAX_PHOTOS_PER_USER} 枚`;
+      addBtn.disabled = myDraftPhotos.length >= MAX_PHOTOS_PER_USER;
+
+      listEl.innerHTML = "";
+      myDraftPhotos.forEach((p, idx) => {
+        const row = document.createElement("div");
+        row.className = "photo-draft-item";
+        row.innerHTML = `
+          <img src="${p.dataUrl}" class="photo-draft-thumb" alt="photo-${idx + 1}">
+          <input type="text" class="photo-draft-input" placeholder="${idx + 1}枚目の裏話・ヒント（任意）" value="${escapeHtml(p.hint)}">
+          <button type="button" class="btn-remove-photo" title="削除">×</button>
+        `;
+        row.querySelector("input").oninput = (ev) => updateDraftHint(p.id, ev.target.value);
+        row.querySelector("button").onclick = () => removeDraftPhoto(p.id);
+        listEl.appendChild(row);
+      });
+    }
+
+    function escapeHtml(str) {
+      return (str || "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    async function handleEnterRoom() {
+      const name = document.getElementById("my-name").value.trim();
+      let roomCode = document.getElementById("input-room-code").value.trim();
+
+      if (!name) return alert("名前を入力してください");
+
+      if (!roomCode) {
+        isHost = true;
+        roomCode = Math.floor(1000 + Math.random() * 9000).toString();
+        await db.ref(`rooms/${roomCode}`).set({
+          hostName: name,
+          status: "lobby",
+          progress: 0,
+          progressMsg: "準備中...",
+          turnIndex: 0,
+          diceValue: 1
+        });
+      } else {
+        const check = await db.ref(`rooms/${roomCode}`).once("value");
+        if (!check.exists()) return alert("そのルームコードの部屋が見つかりません");
+      }
+
+      currentRoomCode = roomCode;
+      myPlayerId = "p_" + Date.now() + "_" + Math.floor(Math.random() * 100);
+
+      const existingSnap = await db.ref(`rooms/${roomCode}/players`).once("value");
+      const count = existingSnap.exists() ? Object.keys(existingSnap.val()).length : 0;
+
+      await db.ref(`rooms/${roomCode}/players/${myPlayerId}`).set({
+        name: name,
+        color: colors[count % colors.length],
+        ready: false,
+        score: 0,
+        position: 0,
+        finished: false,
+        order: count
+      });
+
+      document.getElementById("view-auth").style.display = "none";
+      document.getElementById("view-lobby").style.display = "block";
+      document.getElementById("lobby-room-code").innerText = currentRoomCode;
+
+      if (isHost) {
+        document.getElementById("host-options").style.display = "block";
+        document.getElementById("btn-start-game").style.display = "block";
+        document.getElementById("host-regen-area").style.display = "block";
+      }
+
+      listenRoom();
+    }
+
+    async function submitMyData() {
+      if (myDraftPhotos.length === 0) {
+        return alert("最低1枚は写真を追加してください！");
+      }
+      if (myDraftPhotos.length < 3) {
+        const ok = confirm(`現在 ${myDraftPhotos.length} 枚です（おすすめは3〜10枚）。このまま送信しますか？`);
+        if (!ok) return;
+      }
+
+      const btn = document.getElementById("btn-submit-photo");
+      const addBtn = document.getElementById("btn-add-photo");
+      btn.disabled = true;
+      addBtn.disabled = true;
+      btn.innerText = `✅ ${myDraftPhotos.length}枚を送信完了！他の人を待っています...`;
+
+      document.querySelectorAll(".photo-draft-input, .btn-remove-photo").forEach(el => el.disabled = true);
+
+      const cleanPhotos = myDraftPhotos.map(p => ({
+        dataUrl: p.dataUrl,
+        rawBase64: p.rawBase64,
+        hint: p.hint || ""
+      }));
+
+      await db.ref(`rooms/${currentRoomCode}/players/${myPlayerId}`).update({
+        photos: cleanPhotos,
+        photoDataUrl: cleanPhotos[0].dataUrl,
+        ready: true
+      });
+    }
+
+    function listenRoom() {
+      db.ref(`rooms/${currentRoomCode}`).on("value", (snapshot) => {
+        const data = snapshot.val();
+        if (!data) return;
+        roomState = data;
+
+        if (data.status === "lobby") {
+          renderLobbyMembers(data.players || {});
+        }
+
+        if (data.status === "generating") {
+          document.getElementById("view-lobby").style.display = "none";
+          document.getElementById("view-game").style.display = "none";
+          document.getElementById("view-loading").style.display = "block";
+          const pct = data.progress || 0;
+          document.getElementById("progress-percent").innerText = `${pct}%`;
+          document.getElementById("progress-bar-fill").style.width = `${pct}%`;
+          document.getElementById("progress-msg").innerText = data.progressMsg || "AIが盤面を作成中...";
+        }
+
+        if (data.status === "playing") {
+          document.getElementById("view-lobby").style.display = "none";
+          document.getElementById("view-loading").style.display = "none";
+          document.getElementById("view-game").style.display = "block";
+          renderGame(data);
+        }
+      });
+    }
+
+    function renderLobbyMembers(playersObj) {
+      const listEl = document.getElementById("lobby-member-list");
+      listEl.innerHTML = "";
+      Object.values(playersObj).sort((a, b) => a.order - b.order).forEach((p) => {
+        const count = Array.isArray(p.photos) ? p.photos.length : (p.photoDataUrl ? 1 : 0);
+        const div = document.createElement("div");
+        div.className = "member-item";
+        div.innerHTML = `
+          <div class="member-avatar" style="border: 2px solid ${p.color};">
+            ${p.photoDataUrl ? `<img src="${p.photoDataUrl}" style="width:100%;height:100%;object-fit:cover;">` : `👤`}
+          </div>
+          <div style="flex:1;">
+            <div style="font-weight:900; font-size:0.95rem;">${p.name}</div>
+            <div style="font-size:0.75rem; color:${p.ready ? '#10b981' : '#f59e0b'}; font-weight:bold;">
+              ${p.ready ? `✅ 写真 ${count}枚 送信済み` : '⏳ 写真を選び中...'}
+            </div>
+          </div>
+        `;
+        listEl.appendChild(div);
+      });
+    }
+
+    async function fetchWithTimeout(url, options, timeoutMs = 45000) {
+      const controller = new AbortController();
+      const id = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const response = await fetch(url, { ...options, signal: controller.signal });
+        clearTimeout(id);
+        return response;
+      } catch (err) {
+        clearTimeout(id);
+        if (err.name === "AbortError") {
+          throw new Error("タイムアウト（45秒経過）");
+        }
+        throw err;
+      }
+    }
+
+    async function startGame() {
+      const playersObj = roomState.players || {};
+      const playerList = Object.entries(playersObj)
+        .map(([id, val]) => ({ id, ...val }))
+        .sort((a, b) => a.order - b.order);
+
+      const allPhotos = [];
+      playerList.forEach((p) => {
+        if (p.ready && Array.isArray(p.photos)) {
+          p.photos.forEach((ph, idx) => {
+            if (ph.rawBase64) {
+              allPhotos.push({
+                ownerId: p.id,
+                ownerName: p.name,
+                photoNum: idx + 1,
+                dataUrl: ph.dataUrl,
+                rawBase64: ph.rawBase64,
+                hint: ph.hint || ""
+              });
+            }
+          });
+        }
+      });
+
+      if (allPhotos.length === 0) {
+        return alert("最低1人は写真を送信してから開始してください！");
+      }
+
+      const tone = document.getElementById("tone-select").value;
+      const roomRef = db.ref(`rooms/${currentRoomCode}`);
+
+      await roomRef.update({
+        status: "generating",
+        progress: 12,
+        progressMsg: `全員の思い出写真（合計${allPhotos.length}枚）を集めています...`
+      });
+
+      let currentPct = 15;
+      const progressTimer = setInterval(() => {
+        if (currentPct < 92) {
+          currentPct += 3;
+          roomRef.update({ progress: currentPct });
+        }
+      }, 900);
+
+      let generatedBoard = null;
+
+     try {
+        const keySnap = await db.ref("secret_config/geminiApiKey").once("value");
+        const fetchedApiKey = keySnap.val();
+        if (!fetchedApiKey) {
+          throw new Error("データベースにAPIキーが設定されていません。");
+        }
+        generatedBoard = await generateBoardWithGemini(fetchedApiKey, allPhotos, tone, (msg) => {
+          roomRef.update({ progressMsg: msg });
+        });
+      } catch (err) {
+        alert(`⚠️ AI生成エラーが発生したため、仮の盤面を作成します。\n\nゲーム画面右上の「🔄 AIで盤面を再生成」を押すと再挑戦できます。\n\n【エラー原因】\n${err.message}`);
+        generatedBoard = buildFallbackBoard(allPhotos);
+      } finally {
+        clearInterval(progressTimer);
+      }
+
+      await roomRef.update({
+        progress: 100,
+        progressMsg: "🎉 思い出すごろくが完成しました！"
+      });
+
+      for (const p of playerList) {
+        await db.ref(`rooms/${currentRoomCode}/players/${p.id}`).update({
+          position: 0,
+          score: 0,
+          finished: false
+        });
+      }
+
+      setTimeout(async () => {
+        await roomRef.update({
+          status: "playing",
+          board: generatedBoard,
+          turnIndex: 0,
+          activeModal: null
+        });
+      }, 600);
+    }
+
+    async function generateBoardWithGemini(apiKey, allPhotos, tone, onStatusUpdate) {
+      const totalTiles = Math.min(Math.max(Math.round(allPhotos.length * 1.6) + 2, 10), 24);
+      const toneText = tone === "funny"
+        ? "爆笑・ツッコミ系（写真の中のポーズ、服装、背景、状況に鋭くツッコミを入れ、大げさなハプニングにする）"
+        : tone === "emotional"
+        ? "感動・エモい系（写真の空気感や表情から、当時の絆や青春の尊さをエモく描写する）"
+        : "マイルド安心系（平和でほのぼのとした楽しい思い出として描写する）";
+
+      const prompt = `あなたは天才パーティーゲーム作家です。提供された合計${allPhotos.length}枚の「写真」と「投稿者名・ヒント」を視覚的にしっかり解析し、全${totalTiles}マスのオリジナル人生ゲーム盤面をJSON配列で作成してください。
+
+【演出トーン】
+${toneText}
+
+【作成ルール】
+1. index 0 は type:"start"、最後のマスは type:"goal" にすること。
+2. 提供されたすべての写真（photoIndex: 0〜${allPhotos.length - 1}）について、必ず1回ずつ type:"photo" のマスを作り、対応する "photoIndex" 番号を指定すること。
+3. type:"photo" のマスでは、必ず写真に実際に写っている要素（場所、服装、表情、食べ物、ポーズなど）に触れつつ、投稿者名とヒントを絡めた具体的で面白いイベント文（desc）にすること。
+4. 写真マスの合間には、前後の写真から想像した裏ストーリー（type:"link"）、クイズ（type:"quiz"）、お題（type:"mission"）をバランスよく配置すること。
+5. 純粋なJSON配列のみ出力すること。
+
+【JSON形式】
+[
+  {
+    "type": "start" | "photo" | "link" | "quiz" | "mission" | "goal",
+    "photoIndex": 0,
+    "date": "短い見出し",
+    "title": "タイトル（16字以内）",
+    "desc": "写真の情景やエピソードを盛り込んだ解説（45字以内）",
+    "mission": "quizやmissionマスの場合の質問・お題（それ以外は空文字）",
+    "points": 150
+  }
+]`;
+
+      const parts = [{ text: prompt }];
+      allPhotos.forEach((ph, idx) => {
+        parts.push({
+          text: `\n[写真 photoIndex: ${idx}] 投稿者: ${ph.ownerName}（${ph.photoNum}枚目） / ヒント: ${ph.hint || "なし（写真から自由に連想して！）"}`
+        });
+        parts.push({ inline_data: { mime_type: "image/jpeg", data: ph.rawBase64 } });
+      });
+
+      const candidateModels = [
+        {
+          id: "gemini-3.5-flash-lite",
+          label: `超高速AI(3.5-flash-lite)で${allPhotos.length}枚の写真を解析中...`,
+          config: null
+        },
+        {
+          id: "gemini-3.8-flash",
+          label: `最新AI(3.8-flash)で${allPhotos.length}枚の盤面を構築中...`,
+          config: { thinkingConfig: { thinkingBudget: 0 } }
+        }
+      ];
+
+      const errorDetails = [];
+
+      for (const model of candidateModels) {
+        onStatusUpdate(model.label);
+        for (let attempt = 1; attempt <= 2; attempt++) {
+          try {
+            const reqBody = { contents: [{ parts }] };
+            if (model.config) {
+              reqBody.generationConfig = model.config;
+            }
+
+            const res = await fetchWithTimeout(
+              `https://generativelanguage.googleapis.com/v1beta/models/${model.id}:generateContent?key=${apiKey.trim()}`,
+              {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(reqBody)
+              },
+              45000
+            );
+
+            if (res.ok) {
+              const data = await res.json();
+              const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
+              const jsonMatch = rawText.match(/\[[\s\S]*\]/);
+              if (!jsonMatch) {
+                throw new Error("JSONデータの読み取り失敗");
+              }
+
+              const parsed = JSON.parse(jsonMatch[0]);
+              return parsed.map((t, idx) => {
+                const matchedPhoto = (t.type === "photo" && t.photoIndex !== undefined && allPhotos[t.photoIndex])
+                  ? allPhotos[t.photoIndex] : null;
+                return {
+                  id: idx,
+                  type: t.type || "link",
+                  date: t.date || "思い出",
+                  title: t.title || "イベント",
+                  desc: t.desc || "",
+                  mission: t.mission || "",
+                  points: typeof t.points === "number" ? t.points : 100,
+                  photoUrl: matchedPhoto ? matchedPhoto.dataUrl : ""
+                };
+              });
+            }
+
+            const errJson = await res.json().catch(() => ({}));
+            const msg = errJson.error?.message || `HTTP ${res.status}`;
+            if (res.status === 503 || res.status === 429) {
+              await new Promise(r => setTimeout(r, 2000));
+              if (attempt === 2) errorDetails.push(`[${model.id}] ${msg}`);
+              continue;
+            } else {
+              errorDetails.push(`[${model.id}] ${msg}`);
+              break;
+            }
+          } catch (err) {
+            errorDetails.push(`[${model.id}] ${err.message}`);
+            break;
+          }
+        }
+      }
+
+      throw new Error(errorDetails.join("\n"));
+    }
+
+    function buildFallbackBoard(allPhotos) {
+      const board = [
+        { id: 0, type: "start", date: "START", title: "旅の始まり", desc: "全員集合！思い出すごろくスタート！", mission: "", points: 0, photoUrl: "" }
+      ];
+      allPhotos.forEach((ph, idx) => {
+        board.push({
+          id: board.length,
+          type: "photo",
+          date: `${ph.ownerName}の${ph.photoNum}枚目`,
+          title: ph.hint || `${ph.ownerName}の思い出ショット`,
+          desc: `「${ph.hint || "最高の瞬間"}」の一枚！`,
+          mission: "",
+          points: 200,
+          photoUrl: ph.dataUrl
+        });
+        if (idx % 2 === 1) {
+          board.push({
+            id: board.length,
+            type: "quiz",
+            date: "クイズ",
+            title: `${ph.ownerName}に質問タイム！`,
+            desc: "この写真の裏話を聞こう！",
+            mission: `この時一番印象的だった出来事を${ph.ownerName}に発表してもらおう！`,
+            points: 150,
+            photoUrl: ""
+          });
+        }
+      });
+      board.push({
+        id: board.length, type: "goal", date: "GOAL", title: "感動のゴール！", desc: "最高の思い出をありがとう！", mission: "", points: 500, photoUrl: ""
+      });
+      return board;
+    }
+
+    function renderGame(data) {
+      const playersObj = data.players || {};
+      const playerList = Object.entries(playersObj)
+        .map(([id, val]) => ({ id, ...val }))
+        .sort((a, b) => a.order - b.order);
+
+      const board = data.board || [];
+      const lastIndex = board.length - 1;
+
+      const activePlayers = playerList.filter(p => !p.finished && (p.position || 0) < lastIndex);
+      const allFinished = activePlayers.length === 0;
+
+      let turnIdx = (data.turnIndex || 0) % playerList.length;
+      if (!allFinished && playerList[turnIdx] && (playerList[turnIdx].finished || (playerList[turnIdx].position || 0) >= lastIndex)) {
+        for (let i = 1; i <= playerList.length; i++) {
+          const candIdx = (turnIdx + i) % playerList.length;
+          if (!playerList[candIdx].finished && (playerList[candIdx].position || 0) < lastIndex) {
+            turnIdx = candIdx;
+            break;
+          }
+        }
+      }
+
+      const activePlayer = !allFinished ? playerList[turnIdx] : null;
+      const me = playersObj[myPlayerId];
+      const amIFinished = me ? (me.finished || (me.position || 0) >= lastIndex) : false;
+      const isMyTurn = !allFinished && !amIFinished && activePlayer && activePlayer.id === myPlayerId;
+
+      const barEl = document.getElementById("players-bar");
+      barEl.innerHTML = "";
+      playerList.forEach((p, idx) => {
+        const isDone = p.finished || (p.position || 0) >= lastIndex;
+        const chip = document.createElement("div");
+        chip.className = `player-chip ${isDone ? "finished" : (idx === turnIdx ? "active" : "")}`;
+        chip.innerHTML = `
+          <span style="width:12px;height:12px;border-radius:50%;background:${p.color};display:inline-block;"></span>
+          <span>${p.name}</span>
+          <span style="color:#ec4899;">${p.score}pt</span>
+          ${isDone ? `<span style="color:#8b5cf6; font-size:0.75rem;">🏁ゴール</span>` : ""}
+        `;
+        barEl.appendChild(chip);
+      });
+
+      document.getElementById("dice-view").innerText = data.diceValue || "🎲";
+      const turnLabel = document.getElementById("turn-label");
+      const rollBtn = document.getElementById("btn-roll");
+      const resultBanner = document.getElementById("result-banner");
+
+      if (allFinished) {
+        turnLabel.innerText = "🎉 全員ゴールしました！";
+        rollBtn.disabled = true;
+        rollBtn.innerText = "ゲーム終了";
+
+        const sortedByScore = [...playerList].sort((a, b) => (b.score || 0) - (a.score || 0));
+        const rankListEl = document.getElementById("ranking-list");
+        rankListEl.innerHTML = "";
+        sortedByScore.forEach((p, idx) => {
+          const medal = idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : `${idx + 1}位`;
+          const row = document.createElement("div");
+          row.className = "ranking-row";
+          row.innerHTML = `<span>${medal} ${p.name}</span><span style="color:#ec4899;">${p.score} pt</span>`;
+          rankListEl.appendChild(row);
+        });
+        resultBanner.style.display = "block";
+      } else {
+        resultBanner.style.display = "none";
+        if (amIFinished) {
+          turnLabel.innerText = `🏁 あなたはゴール済み！（現在 ${activePlayer.name} がプレイ中）`;
+          rollBtn.disabled = true;
+          rollBtn.innerText = "ゴール済み（観戦中）";
+        } else if (isMyTurn) {
+          turnLabel.innerText = activePlayers.length === 1
+            ? "🔥 残り1人！ゴールするまであなたのターンです！"
+            : "🔥 あなたのターンです！";
+          rollBtn.disabled = Boolean(data.activeModal);
+          rollBtn.innerText = "サイコロを振る！";
+        } else {
+          turnLabel.innerText = `⏳ ${activePlayer ? activePlayer.name : ""} のターン...`;
+          rollBtn.disabled = true;
+          rollBtn.innerText = "相手の操作待ち";
+        }
+      }
+
+      const gridEl = document.getElementById("board-grid");
+      gridEl.innerHTML = "";
+      board.forEach((tile) => {
+        const photoUrl = tile.photoUrl || null;
+
+        const card = document.createElement("div");
+        card.className = `tile-card ${tile.type}`;
+        card.innerHTML = `
+          <div>
+            <span class="tile-badge">${tile.date}</span>
+            <div class="tile-title">${tile.title}</div>
+            ${photoUrl ? `<img src="${photoUrl}" class="tile-thumb" alt="photo">` : ""}
+          </div>
+          <div class="tile-pts">${tile.points >= 0 ? "+" : ""}${tile.points} pt</div>
+          <div class="pawns-dock" id="dock-${tile.id}"></div>
+        `;
+        card.onclick = () => openLocalPreviewModal(tile, photoUrl);
+        gridEl.appendChild(card);
+      });
+
+      playerList.forEach((p) => {
+        const pos = Math.min(p.position || 0, lastIndex);
+        const dock = document.getElementById(`dock-${pos}`);
+        if (dock) {
+          const pawn = document.createElement("div");
+          pawn.className = "pawn";
+          pawn.style.backgroundColor = p.color;
+          dock.appendChild(pawn);
+        }
+      });
+
+      const modalEl = document.getElementById("sync-modal");
+      if (data.activeModal && board[data.activeModal.tileIndex]) {
+        const mInfo = data.activeModal;
+        const tile = board[mInfo.tileIndex];
+
+        document.getElementById("modal-actor").innerText = mInfo.isGoal
+          ? `🎊 ${mInfo.playerName} が「${mInfo.roll}」を出してゴール到達！！`
+          : `🎲 ${mInfo.playerName} が「${mInfo.roll}」を出してストップ！`;
+        document.getElementById("modal-badge").innerText = tile.date;
+        document.getElementById("modal-title").innerText = tile.title;
+        document.getElementById("modal-desc").innerText = tile.desc;
+        document.getElementById("modal-pts").innerText = `${tile.points >= 0 ? "+" : ""}${tile.points} pt`;
+
+        const imgEl = document.getElementById("modal-img");
+        if (tile.photoUrl) {
+          imgEl.src = tile.photoUrl;
+          imgEl.style.display = "block";
+        } else {
+          imgEl.style.display = "none";
+        }
+
+        const missionEl = document.getElementById("modal-mission");
+        if (tile.mission) {
+          missionEl.innerHTML = `🎯 <strong>ミッション:</strong> ${tile.mission}`;
+          missionEl.style.display = "block";
+        } else {
+          missionEl.style.display = "none";
+        }
+
+        const closeBtn = document.getElementById("btn-close-modal");
+        if (mInfo.playerId === myPlayerId) {
+          closeBtn.style.display = "block";
+          closeBtn.innerText = mInfo.isGoal ? "ゴールを確定する！" : "次のターンへ進める！";
+        } else {
+          closeBtn.style.display = "none";
+        }
+
+        modalEl.classList.add("active");
+      } else {
+        modalEl.classList.remove("active");
+      }
+    }
+
+    async function rollDice() {
+      const playersObj = roomState.players || {};
+      const me = playersObj[myPlayerId];
+      const board = roomState.board || [];
+      const lastIndex = board.length - 1;
+
+      if (!me || me.finished || (me.position || 0) >= lastIndex) return;
+
+      const rollBtn = document.getElementById("btn-roll");
+      rollBtn.disabled = true;
+      document.getElementById("dice-view").classList.add("rolling");
+
+      setTimeout(async () => {
+        document.getElementById("dice-view").classList.remove("rolling");
+        const roll = Math.floor(Math.random() * 3) + 1;
+
+        const nextPos = Math.min((me.position || 0) + roll, lastIndex);
+        const reachedGoal = nextPos >= lastIndex;
+        const landedTile = board[nextPos];
+        const newScore = (me.score || 0) + (landedTile ? landedTile.points : 0);
+
+        await db.ref(`rooms/${currentRoomCode}/players/${myPlayerId}`).update({
+          position: nextPos,
+          score: newScore,
+          finished: reachedGoal
+        });
+
+        await db.ref(`rooms/${currentRoomCode}`).update({
+          diceValue: roll,
+          activeModal: {
+            tileIndex: nextPos,
+            playerId: myPlayerId,
+            playerName: me.name,
+            roll: roll,
+            isGoal: reachedGoal
+          }
+        });
+      }, 450);
+    }
+
+    async function closeSyncedModal() {
+      const playersObj = roomState.players || {};
+      const playerList = Object.entries(playersObj)
+        .map(([id, val]) => ({ id, ...val }))
+        .sort((a, b) => a.order - b.order);
+
+      const board = roomState.board || [];
+      const lastIndex = board.length - 1;
+      const currentTurn = roomState.turnIndex || 0;
+
+      let nextTurn = currentTurn;
+      for (let i = 1; i <= playerList.length; i++) {
+        const candIdx = (currentTurn + i) % playerList.length;
+        const cand = playerList[candIdx];
+        if (!cand.finished && (cand.position || 0) < lastIndex) {
+          nextTurn = candIdx;
+          break;
+        }
+      }
+
+      await db.ref(`rooms/${currentRoomCode}`).update({
+        activeModal: null,
+        turnIndex: nextTurn
+      });
+    }
+
+    function openLocalPreviewModal(tile, photoUrl) {
+      if (roomState && roomState.activeModal) return;
+      document.getElementById("modal-actor").innerText = "👀 マスの詳細プレビュー";
+      document.getElementById("modal-badge").innerText = tile.date;
+      document.getElementById("modal-title").innerText = tile.title;
+      document.getElementById("modal-desc").innerText = tile.desc;
+      document.getElementById("modal-pts").innerText = `${tile.points >= 0 ? "+" : ""}${tile.points} pt`;
+
+      const imgEl = document.getElementById("modal-img");
+      if (photoUrl) { imgEl.src = photoUrl; imgEl.style.display = "block"; }
+      else { imgEl.style.display = "none"; }
+
+      const missionEl = document.getElementById("modal-mission");
+      if (tile.mission) { missionEl.innerHTML = `🎯 ${tile.mission}`; missionEl.style.display = "block"; }
+      else { missionEl.style.display = "none"; }
+
+      const closeBtn = document.getElementById("btn-close-modal");
+      closeBtn.style.display = "block";
+      closeBtn.innerText = "閉じる";
+      closeBtn.onclick = () => {
+        document.getElementById("sync-modal").classList.remove("active");
+        closeBtn.onclick = closeSyncedModal;
+      };
+      document.getElementById("sync-modal").classList.add("active");
+    }
+  </script>
+</body>
+</html>
