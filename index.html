@@ -10,335 +10,154 @@
   <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
   <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: 'M PLUS Rounded 1c', 'Hiragino Maru Gothic ProN', 'Rounded Mplus 1c', sans-serif;
-    }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'M PLUS Rounded 1c', 'Hiragino Maru Gothic ProN', sans-serif; }
     body {
       background: linear-gradient(160deg, #1b4332 0%, #2d6a4f 45%, #40916c 100%);
-      color: #2b2d42;
-      padding: 20px 12px 48px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      min-height: 100vh;
-      position: relative;
-      overflow-x: hidden;
+      color: #2b2d42; padding: 20px 12px 48px;
+      display: flex; flex-direction: column; align-items: center;
+      min-height: 100vh; position: relative; overflow-x: hidden;
     }
-
     body::before {
       content: "🌲 🌳 🌿 🍄 🌲 🍃 🌳 🌲 🌿 🍄 🌳 🌲";
-      position: fixed;
-      bottom: -8px;
-      left: 0;
-      width: 100%;
-      font-size: 2.2rem;
-      letter-spacing: 1.5rem;
-      text-align: center;
-      opacity: 0.25;
-      pointer-events: none;
-      z-index: 0;
-      white-space: nowrap;
+      position: fixed; bottom: -8px; left: 0; width: 100%;
+      font-size: 2.2rem; letter-spacing: 1.5rem; text-align: center;
+      opacity: 0.25; pointer-events: none; z-index: 0; white-space: nowrap;
     }
-
     header {
       background: linear-gradient(180deg, #9c6644 0%, #7f5539 100%);
-      border: 4px solid #582f0e;
-      border-radius: 20px;
-      padding: 12px 28px;
-      margin-bottom: 18px;
-      text-align: center;
-      color: #fffdf7;
+      border: 4px solid #582f0e; border-radius: 20px; padding: 12px 28px; margin-bottom: 18px;
+      text-align: center; color: #fffdf7;
       box-shadow: 0 6px 0 #3d2008, 0 10px 20px rgba(0, 0, 0, 0.25);
-      position: relative;
-      z-index: 1;
-      width: 100%;
-      max-width: 960px;
+      position: relative; z-index: 1; width: 100%; max-width: 960px;
     }
-
     .title-badge {
-      display: inline-block;
-      background: #2d6a4f;
-      border: 1.5px solid #95d5b2;
-      color: #d8f3dc;
-      font-size: 0.72rem;
-      font-weight: 800;
-      padding: 3px 14px;
-      border-radius: 999px;
-      margin-bottom: 5px;
-      letter-spacing: 1px;
+      display: inline-block; background: #2d6a4f; border: 1.5px solid #95d5b2;
+      color: #d8f3dc; font-size: 0.72rem; font-weight: 800;
+      padding: 3px 14px; border-radius: 999px; margin-bottom: 5px; letter-spacing: 1px;
     }
-
-    h1 {
-      font-size: 1.65rem;
-      font-weight: 800;
-      color: #fffdf7;
-      text-shadow: 2px 2px 0 #582f0e;
-    }
-
+    h1 { font-size: 1.65rem; font-weight: 800; color: #fffdf7; text-shadow: 2px 2px 0 #582f0e; }
     .card {
-      background: #fffdf7;
-      border-radius: 22px;
-      padding: 22px;
-      width: 100%;
-      max-width: 560px;
+      background: #fffdf7; border-radius: 22px; padding: 22px; width: 100%; max-width: 560px;
       box-shadow: 0 6px 0 #582f0e, 0 12px 25px rgba(0, 0, 0, 0.22);
-      margin-bottom: 16px;
-      border: 4px solid #7f5539;
-      position: relative;
-      z-index: 1;
+      margin-bottom: 16px; border: 4px solid #7f5539; position: relative; z-index: 1;
     }
-
     .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
     .field label { font-size: 0.85rem; font-weight: 800; color: #582f0e; }
     .field input, .field select {
-      padding: 11px 14px;
-      border: 2.5px solid #ddb892;
-      border-radius: 12px;
-      font-size: 0.95rem;
-      outline: none;
-      background: #faf6f0;
-      color: #2b2d42;
+      padding: 11px 14px; border: 2.5px solid #ddb892; border-radius: 12px;
+      font-size: 0.95rem; outline: none; background: #faf6f0; color: #2b2d42;
     }
-    .field input:focus, .field select:focus {
-      border-color: #40916c;
-      background: #ffffff;
-    }
-
+    .field input:focus, .field select:focus { border-color: #40916c; background: #ffffff; }
     .btn {
-      width: 100%;
-      padding: 13px;
-      border: none;
-      border-radius: 14px;
-      font-size: 1rem;
-      font-weight: 800;
-      cursor: pointer;
-      color: white;
-      transition: all 0.1s;
+      width: 100%; padding: 13px; border: none; border-radius: 14px;
+      font-size: 1rem; font-weight: 800; cursor: pointer; color: white; transition: all 0.1s;
     }
-    .btn-primary {
-      background: linear-gradient(180deg, #52b788 0%, #2d6a4f 100%);
-      box-shadow: 0 4px 0 #1b4332;
-    }
-    .btn-success {
-      background: linear-gradient(180deg, #ffb703 0%, #fb8500 100%);
-      box-shadow: 0 4px 0 #9c4200;
-    }
+    .btn-primary { background: linear-gradient(180deg, #52b788 0%, #2d6a4f 100%); box-shadow: 0 4px 0 #1b4332; }
+    .btn-success { background: linear-gradient(180deg, #ffb703 0%, #fb8500 100%); box-shadow: 0 4px 0 #9c4200; }
     .btn-add {
-      background: #f0fdf4;
-      color: #2d6a4f;
-      border: 2.5px dashed #74c69d;
-      box-shadow: none;
-      padding: 11px;
-      font-size: 0.9rem;
-      margin-bottom: 12px;
+      background: #f0fdf4; color: #2d6a4f; border: 2.5px dashed #74c69d;
+      box-shadow: none; padding: 11px; font-size: 0.9rem; margin-bottom: 12px;
     }
     .btn-add:hover { background: #dcfce7; }
     .btn-retry {
       background: linear-gradient(180deg, #b08968 0%, #7f5539 100%);
-      box-shadow: 0 3px 0 #582f0e;
-      padding: 8px 14px;
-      font-size: 0.82rem;
-      width: auto;
-      display: inline-block;
+      box-shadow: 0 3px 0 #582f0e; padding: 8px 14px; font-size: 0.82rem; width: auto; display: inline-block;
     }
     .btn:active { transform: translateY(2px); box-shadow: none; }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
 
     .room-badge {
-      display: inline-block;
-      background: #fef3c7;
-      border: 2.5px solid #f59e0b;
-      color: #b45309;
-      font-size: 1.5rem;
-      font-weight: 800;
-      padding: 6px 22px;
-      border-radius: 999px;
-      letter-spacing: 3px;
-      margin: 6px 0;
+      display: inline-block; background: #fef3c7; border: 2.5px solid #f59e0b; color: #b45309;
+      font-size: 1.5rem; font-weight: 800; padding: 6px 22px; border-radius: 999px; letter-spacing: 3px; margin: 6px 0;
     }
     .photo-count-badge {
-      display: inline-block;
-      background: #d8f3dc;
-      color: #1b4332;
-      font-size: 0.78rem;
-      font-weight: 800;
-      padding: 3px 10px;
-      border-radius: 999px;
-      margin-left: 6px;
+      display: inline-block; background: #d8f3dc; color: #1b4332;
+      font-size: 0.78rem; font-weight: 800; padding: 3px 10px; border-radius: 999px; margin-left: 6px;
     }
-    .photo-draft-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      margin: 10px 0 14px;
-    }
+    .photo-draft-list { display: flex; flex-direction: column; gap: 10px; margin: 10px 0 14px; }
     .photo-draft-item {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      background: #faf6f0;
-      border: 2px solid #ddb892;
-      border-radius: 14px;
-      padding: 8px;
+      display: flex; align-items: center; gap: 10px; background: #faf6f0;
+      border: 2px solid #ddb892; border-radius: 14px; padding: 8px;
     }
     .photo-draft-thumb {
-      width: 68px;
-      height: 68px;
-      object-fit: contain;
-      background: #ffffff;
-      border: 1.5px solid #ddb892;
-      border-radius: 10px;
-      flex-shrink: 0;
+      width: 68px; height: 68px; object-fit: contain; background: #ffffff;
+      border: 1.5px solid #ddb892; border-radius: 10px; flex-shrink: 0;
     }
     .photo-draft-input {
-      flex: 1;
-      padding: 9px 11px;
-      border: 2px solid #ddb892;
-      border-radius: 10px;
-      font-size: 0.85rem;
-      outline: none;
-      background: white;
+      flex: 1; padding: 9px 11px; border: 2px solid #ddb892; border-radius: 10px;
+      font-size: 0.85rem; outline: none; background: white;
     }
     .btn-remove-photo {
-      background: #fee2e2;
-      color: #ef4444;
-      border: none;
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      font-weight: 800;
-      cursor: pointer;
-      flex-shrink: 0;
+      background: #fee2e2; color: #ef4444; border: none; width: 28px; height: 28px;
+      border-radius: 50%; font-weight: 800; cursor: pointer; flex-shrink: 0;
     }
-
     .member-list { display: flex; flex-direction: column; gap: 8px; margin: 14px 0; }
     .member-item {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      background: #faf6f0;
-      padding: 10px 14px;
-      border-radius: 14px;
-      border: 2px solid #ddb892;
+      display: flex; align-items: center; gap: 12px; background: #faf6f0;
+      padding: 10px 14px; border-radius: 14px; border: 2px solid #ddb892;
     }
     .member-avatar {
-      width: 42px;
-      height: 42px;
-      border-radius: 50%;
-      background: #e2e8f0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
+      width: 42px; height: 42px; border-radius: 50%; background: #e2e8f0;
+      display: flex; align-items: center; justify-content: center; overflow: hidden;
     }
 
     #view-loading { display: none; text-align: center; }
     .spinner {
-      width: 54px; height: 54px;
-      border: 6px solid #d8f3dc;
-      border-top-color: #2d6a4f;
-      border-radius: 50%;
-      animation: spin 1s linear infinite;
-      margin: 10px auto 18px;
+      width: 54px; height: 54px; border: 6px solid #d8f3dc; border-top-color: #2d6a4f;
+      border-radius: 50%; animation: spin 1s linear infinite; margin: 10px auto 18px;
     }
     @keyframes spin { to { transform: rotate(360deg); } }
     .progress-percent { font-size: 2.4rem; font-weight: 800; color: #2d6a4f; margin-bottom: 8px; }
     .progress-bar-bg {
-      width: 100%; height: 18px;
-      background: #e9ecef;
-      border: 2.5px solid #582f0e;
-      border-radius: 999px;
-      overflow: hidden;
-      margin-bottom: 14px;
+      width: 100%; height: 18px; background: #e9ecef; border: 2.5px solid #582f0e;
+      border-radius: 999px; overflow: hidden; margin-bottom: 14px;
     }
     .progress-bar-fill {
-      height: 100%; width: 0%;
-      background: linear-gradient(90deg, #52b788, #ffb703);
-      border-radius: 999px;
-      transition: width 0.3s ease;
+      height: 100%; width: 0%; background: linear-gradient(90deg, #52b788, #ffb703);
+      border-radius: 999px; transition: width 0.25s ease;
     }
     .progress-msg { font-size: 0.95rem; font-weight: bold; color: #582f0e; }
 
-    #view-game {
-      display: none;
-      width: 100%;
-      max-width: 960px;
-      position: relative;
-      z-index: 1;
-    }
-
+    #view-game { display: none; width: 100%; max-width: 960px; position: relative; z-index: 1; }
     .dashboard {
-      background: #fffdf7;
-      border: 3.5px solid #7f5539;
-      padding: 14px 18px;
-      border-radius: 20px;
+      background: #fffdf7; border: 3.5px solid #7f5539; padding: 14px 18px; border-radius: 20px;
       box-shadow: 0 5px 0 #582f0e, 0 8px 20px rgba(0, 0, 0, 0.18);
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      margin-bottom: 20px;
+      display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px;
     }
-
     .players-bar { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
     .player-chip {
-      display: flex; align-items: center; gap: 6px;
-      padding: 6px 12px; border-radius: 999px;
-      background: #f4ece1; border: 2px solid #ddb892;
-      font-size: 0.85rem; font-weight: 800;
+      display: flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px;
+      background: #f4ece1; border: 2px solid #ddb892; font-size: 0.85rem; font-weight: 800;
     }
     .player-chip.active { background: #d8f3dc; border-color: #2d6a4f; transform: scale(1.05); }
     .player-chip.finished { background: #fef3c7; border-color: #f59e0b; opacity: 0.92; }
     .player-chip.skipped { background: #e0f2fe; border-color: #38bdf8; }
 
     .dice-area {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 14px;
-      padding-top: 8px;
-      border-top: 2px dashed #ddb892;
-      flex-wrap: wrap;
+      display: flex; align-items: center; justify-content: center; gap: 14px;
+      padding-top: 8px; border-top: 2px dashed #ddb892; flex-wrap: wrap;
     }
     .dice-box {
-      width: 50px; height: 50px;
-      background: white; border: 3px solid #582f0e; border-radius: 14px;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 1.7rem; font-weight: 800; color: #d62828;
-      box-shadow: 0 3px 0 #582f0e;
+      width: 50px; height: 50px; background: white; border: 3px solid #582f0e; border-radius: 14px;
+      display: flex; align-items: center; justify-content: center; font-size: 1.7rem; font-weight: 800;
+      color: #d62828; box-shadow: 0 3px 0 #582f0e;
     }
     .dice-box.rolling { animation: shake 0.3s infinite alternate; }
     @keyframes shake { 0% { transform: rotate(-15deg); } 100% { transform: rotate(15deg); } }
 
     .result-banner {
-      display: none;
-      background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
-      border: 3px solid #f59e0b;
-      border-radius: 16px;
-      padding: 14px;
-      text-align: center;
-      margin-top: 4px;
+      display: none; background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+      border: 3px solid #f59e0b; border-radius: 16px; padding: 14px; text-align: center; margin-top: 4px;
     }
     .result-banner h3 { color: #b45309; font-size: 1.1rem; margin-bottom: 8px; }
     .ranking-list { display: flex; flex-direction: column; gap: 6px; max-width: 360px; margin: 0 auto; }
     .ranking-row {
-      background: white;
-      padding: 7px 12px;
-      border-radius: 10px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-weight: 800;
-      font-size: 0.9rem;
+      background: white; padding: 7px 12px; border-radius: 10px;
+      display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: 0.9rem;
     }
 
     .board-wrapper {
-      position: relative;
-      padding: 32px 20px;
-      border-radius: 28px;
+      position: relative; padding: 32px 20px; border-radius: 28px;
       background:
         radial-gradient(circle at 15% 15%, rgba(216, 243, 220, 0.85) 0%, transparent 45%),
         radial-gradient(circle at 85% 80%, rgba(183, 228, 199, 0.75) 0%, transparent 50%),
@@ -347,212 +166,72 @@
       box-shadow: inset 0 0 35px rgba(27, 67, 50, 0.25), 0 10px 0 #3d2008;
       overflow: hidden;
     }
-
-    .forest-deco {
-      position: absolute;
-      font-size: 1.6rem;
-      pointer-events: none;
-      z-index: 1;
-      opacity: 0.75;
-      user-select: none;
-    }
-
-    #forest-path-svg {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 2;
-    }
-
-    /* PC全画面・半画面・スマホすべてで常に横4マス表示 */
-    .track-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 28px 18px;
-      position: relative;
-      z-index: 3;
-    }
+    .forest-deco { position: absolute; font-size: 1.6rem; pointer-events: none; z-index: 1; opacity: 0.75; user-select: none; }
+    #forest-path-svg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
+    .track-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px 18px; position: relative; z-index: 3; }
 
     .tile-card {
-      background: #fffdf7;
-      border-radius: 18px;
-      padding: 10px 10px 8px;
-      min-height: 162px;
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      border: 3.5px solid #7f5539;
-      box-shadow: 0 5px 0 #582f0e, 0 8px 16px rgba(0, 0, 0, 0.16);
-      cursor: pointer;
-      transition: transform 0.15s ease;
-      min-width: 0;
+      background: #fffdf7; border-radius: 18px; padding: 10px 10px 8px; min-height: 162px;
+      position: relative; display: flex; flex-direction: column; justify-content: space-between;
+      border: 3.5px solid #7f5539; box-shadow: 0 5px 0 #582f0e, 0 8px 16px rgba(0, 0, 0, 0.16);
+      cursor: pointer; transition: transform 0.15s ease; min-width: 0;
     }
-
-    .tile-card:hover {
-      transform: translateY(-3px);
-    }
-
+    .tile-card:hover { transform: translateY(-3px); }
     .tile-card.start { background: #f3fcf6; border-color: #2d6a4f; }
     .tile-card.goal { background: #fffbeb; border-color: #d97706; }
     .tile-card.photo { border-color: #e76f51; background: #fffaf7; }
     .tile-card.quiz { border-color: #d97706; background: #fffdf2; }
-    .tile-card.mission { border-color: #ef476f; background: #fff8fa; }
     .tile-card.action { border-color: #8338ec; background: #f8f5ff; }
     .tile-card.skip { border-color: #0284c7; background: #f0f9ff; }
     .tile-card.move { border-color: #16a34a; background: #f0fdf4; }
     .tile-card.link { border-color: #2a9d8f; background: #f5fcfa; }
 
-    .tile-header {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      margin-bottom: 5px;
-      min-width: 0;
-    }
-
+    .tile-header { display: flex; align-items: center; gap: 4px; margin-bottom: 5px; min-width: 0; }
     .step-num {
-      width: 21px;
-      height: 21px;
-      border-radius: 50%;
-      background: #582f0e;
-      color: #fffdf7;
-      font-size: 0.7rem;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
+      width: 21px; height: 21px; border-radius: 50%; background: #582f0e; color: #fffdf7;
+      font-size: 0.7rem; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
     }
-
     .tile-badge {
-      font-size: 0.66rem;
-      font-weight: 800;
-      padding: 2px 7px;
-      border-radius: 999px;
-      background: #64748b;
-      color: white;
-      display: inline-block;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 100%;
+      font-size: 0.66rem; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: #64748b;
+      color: white; display: inline-block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
     }
     .tile-card.start .tile-badge { background: #2d6a4f; }
     .tile-card.goal .tile-badge { background: #d97706; }
     .tile-card.photo .tile-badge { background: #e76f51; }
     .tile-card.quiz .tile-badge { background: #f59e0b; }
-    .tile-card.mission .tile-badge { background: #ef476f; }
     .tile-card.action .tile-badge { background: #8338ec; }
     .tile-card.skip .tile-badge { background: #0284c7; }
     .tile-card.move .tile-badge { background: #16a34a; }
     .tile-card.link .tile-badge { background: #2a9d8f; }
 
-    .tile-title {
-      font-size: 0.84rem;
-      font-weight: 800;
-      line-height: 1.3;
-      color: #2b2d42;
-      word-break: break-word;
-    }
-
+    .tile-title { font-size: 0.84rem; font-weight: 800; line-height: 1.3; color: #2b2d42; word-break: break-word; }
     .tile-effect-pill {
-      display: inline-block;
-      margin-top: 4px;
-      padding: 2px 6px;
-      border-radius: 6px;
-      font-size: 0.66rem;
-      font-weight: 800;
-      background: #fef3c7;
-      color: #b45309;
-      border: 1px solid #fcd34d;
+      display: inline-block; margin-top: 4px; padding: 2px 6px; border-radius: 6px; font-size: 0.66rem; font-weight: 800;
+      background: #fef3c7; color: #b45309; border: 1px solid #fcd34d;
     }
-    .tile-effect-pill.skip-pill {
-      background: #e0f2fe;
-      color: #0369a1;
-      border-color: #7dd3fc;
-    }
-    .tile-effect-pill.action-pill {
-      background: #f3e8ff;
-      color: #6b21a8;
-      border-color: #d8b4fe;
-    }
+    .tile-effect-pill.skip-pill { background: #e0f2fe; color: #0369a1; border-color: #7dd3fc; }
+    .tile-effect-pill.action-pill { background: #f3e8ff; color: #6b21a8; border-color: #d8b4fe; }
+    .tile-effect-pill.quiz-pill { background: #fef3c7; color: #b45309; border-color: #f59e0b; }
 
     .tile-thumb {
-      width: 100%;
-      height: 74px;
-      object-fit: contain;
-      background: #ffffff;
-      border: 1.5px solid #e6ccb2;
-      border-radius: 8px;
-      margin-top: 5px;
-      padding: 2px;
+      width: 100%; height: 74px; object-fit: contain; background: #ffffff;
+      border: 1.5px solid #e6ccb2; border-radius: 8px; margin-top: 5px; padding: 2px;
     }
-
-    .tile-pts {
-      font-size: 0.74rem;
-      font-weight: 800;
-      color: #7f5539;
-      margin-top: 6px;
-    }
-
+    .tile-pts { font-size: 0.74rem; font-weight: 800; color: #7f5539; margin-top: 6px; }
     .pawns-dock { position: absolute; bottom: 5px; right: 5px; display: flex; gap: 2px; flex-wrap: wrap; justify-content: flex-end; }
-    .pawn {
-      width: 15px;
-      height: 21px;
-      border-radius: 50% 50% 5px 5px;
-      border: 2px solid white;
-      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.35);
-    }
+    .pawn { width: 15px; height: 21px; border-radius: 50% 50% 5px 5px; border: 2px solid white; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.35); }
 
     @media (max-width: 780px) {
-      .board-wrapper {
-        padding: 18px 8px;
-        border-radius: 20px;
-        border-width: 4px;
-      }
-      .track-grid {
-        gap: 20px 8px;
-      }
-      .tile-card {
-        padding: 7px 6px 6px;
-        min-height: 128px;
-        border-radius: 13px;
-        border-width: 2.5px;
-      }
-      .step-num {
-        width: 17px;
-        height: 17px;
-        font-size: 0.62rem;
-      }
-      .tile-badge {
-        font-size: 0.58rem;
-        padding: 1px 5px;
-      }
-      .tile-title {
-        font-size: 0.7rem;
-        line-height: 1.22;
-      }
-      .tile-effect-pill {
-        font-size: 0.56rem;
-        padding: 1px 4px;
-      }
-      .tile-thumb {
-        height: 52px;
-        margin-top: 4px;
-      }
-      .tile-pts {
-        font-size: 0.64rem;
-        margin-top: 4px;
-      }
-      .pawn {
-        width: 12px;
-        height: 17px;
-        border-width: 1.5px;
-      }
+      .board-wrapper { padding: 18px 8px; border-radius: 20px; border-width: 4px; }
+      .track-grid { gap: 20px 8px; }
+      .tile-card { padding: 7px 6px 6px; min-height: 128px; border-radius: 13px; border-width: 2.5px; }
+      .step-num { width: 17px; height: 17px; font-size: 0.62rem; }
+      .tile-badge { font-size: 0.58rem; padding: 1px 5px; }
+      .tile-title { font-size: 0.7rem; line-height: 1.22; }
+      .tile-effect-pill { font-size: 0.56rem; padding: 1px 4px; }
+      .tile-thumb { height: 52px; margin-top: 4px; }
+      .tile-pts { font-size: 0.64rem; margin-top: 4px; }
+      .pawn { width: 12px; height: 17px; border-width: 1.5px; }
     }
 
     .modal-overlay {
@@ -563,45 +242,26 @@
     }
     .modal-overlay.active { visibility: visible; opacity: 1; }
     .modal-card {
-      background: #fffdf7;
-      border: 4px solid #7f5539;
-      width: 100%;
-      max-width: 440px;
-      border-radius: 24px;
-      padding: 24px;
-      text-align: center;
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
-      max-height: 90vh;
-      overflow-y: auto;
+      background: #fffdf7; border: 4px solid #7f5539; width: 100%; max-width: 440px;
+      border-radius: 24px; padding: 24px; text-align: center;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35); max-height: 90vh; overflow-y: auto;
     }
     .modal-img {
-      width: 100%;
-      max-height: 240px;
-      object-fit: contain;
-      background: #ffffff;
-      border-radius: 12px;
-      margin: 10px 0;
-      border: 2px solid #e6ccb2;
-      padding: 4px;
+      width: 100%; max-height: 240px; object-fit: contain; background: #ffffff;
+      border-radius: 12px; margin: 10px 0; border: 2px solid #e6ccb2; padding: 4px;
     }
     .modal-mission {
-      background: #f3e8ff; border: 2px dashed #a855f7;
-      border-radius: 12px; padding: 11px; margin: 12px 0;
-      font-size: 0.92rem; font-weight: 800; color: #6b21a8;
-      line-height: 1.45;
+      background: #f3e8ff; border: 2px dashed #a855f7; border-radius: 12px; padding: 11px;
+      margin: 12px 0; font-size: 0.92rem; font-weight: 800; color: #6b21a8; line-height: 1.45;
     }
     .modal-effect-box {
-      background: #fef3c7; border: 2px solid #f59e0b;
-      border-radius: 12px; padding: 10px; margin: 10px 0;
-      font-size: 0.95rem; font-weight: 800; color: #b45309;
+      background: #fef3c7; border: 2px solid #f59e0b; border-radius: 12px; padding: 10px;
+      margin: 10px 0; font-size: 0.95rem; font-weight: 800; color: #b45309;
     }
-    .modal-effect-box.skip-box {
-      background: #e0f2fe; border-color: #0284c7; color: #0369a1;
-    }
+    .modal-effect-box.skip-box { background: #e0f2fe; border-color: #0284c7; color: #0369a1; }
     .modal-bonus-box {
-      background: #fef9c3; border: 2.5px solid #eab308;
-      border-radius: 12px; padding: 10px; margin: 10px 0;
-      font-size: 1rem; font-weight: 800; color: #854d0e;
+      background: #fef9c3; border: 2.5px solid #eab308; border-radius: 12px; padding: 10px;
+      margin: 10px 0; font-size: 1rem; font-weight: 800; color: #854d0e;
     }
   </style>
 </head>
@@ -633,19 +293,14 @@
 
     <div id="upload-section">
       <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
-        <label style="font-size:0.85rem; font-weight:800; color:#582f0e;">
-          📷 思い出写真（推奨3〜10枚）
-        </label>
+        <label style="font-size:0.85rem; font-weight:800; color:#582f0e;">📷 思い出写真（推奨3〜10枚）</label>
         <span class="photo-count-badge" id="photo-count-label">現在 0 / 10 枚</span>
       </div>
-
       <input type="file" id="lobby-photo-input" accept="image/*" multiple style="display:none;" onchange="handlePhotosSelect(event)">
       <button type="button" class="btn btn-add" id="btn-add-photo" onclick="document.getElementById('lobby-photo-input').click()">
         ＋ 写真を追加する（複数まとめて選択OK）
       </button>
-
       <div class="photo-draft-list" id="photo-draft-list"></div>
-
       <button class="btn btn-primary" id="btn-submit-photo" onclick="submitMyData()">準備完了！（写真を送信）</button>
     </div>
 
@@ -672,9 +327,7 @@
     <div class="spinner"></div>
     <h2 style="font-size:1.15rem; margin-bottom:8px; color:#582f0e;">すごろく盤面を生成中...</h2>
     <div class="progress-percent" id="progress-percent">0%</div>
-    <div class="progress-bar-bg">
-      <div class="progress-bar-fill" id="progress-bar-fill"></div>
-    </div>
+    <div class="progress-bar-bg"><div class="progress-bar-fill" id="progress-bar-fill"></div></div>
     <p class="progress-msg" id="progress-msg">みんなの思い出を集めています...</p>
   </div>
 
@@ -704,7 +357,6 @@
       <span class="forest-deco" style="top:65%; right:10px;">🌿</span>
       <span class="forest-deco" style="bottom:10px; left:18px;">🌼</span>
       <span class="forest-deco" style="bottom:10px; right:16px;">🌲</span>
-
       <svg id="forest-path-svg"></svg>
       <div class="track-grid" id="board-grid"></div>
     </div>
@@ -741,13 +393,8 @@
 
     const colors = ["#ff7675", "#74b9ff", "#1dd1a1", "#feca57", "#a29bfe", "#fd79a8"];
     const MAX_PHOTOS_PER_USER = 10;
-
-    /* ゴール順位ごとのボーナス得点 */
     const GOAL_RANK_BONUSES = [600, 400, 250, 150, 100];
-
-    function getGoalBonusByRank(rank) {
-      return GOAL_RANK_BONUSES[rank - 1] ?? 100;
-    }
+    const getGoalBonusByRank = (rank) => GOAL_RANK_BONUSES[rank - 1] ?? 100;
 
     let currentRoomCode = null;
     let myPlayerId = null;
@@ -755,6 +402,7 @@
     let myDraftPhotos = [];
     let roomState = null;
 
+    /* 表示用(180px)とAI解析用の超軽量画像(96px)を同時生成 */
     function compressImage(file) {
       return new Promise((resolve) => {
         const reader = new FileReader();
@@ -763,19 +411,18 @@
           const img = new Image();
           img.src = e.target.result;
           img.onload = () => {
-            const canvas = document.createElement("canvas");
-            const maxDim = 220;
-            let w = img.width, h = img.height;
-            if (w > h) {
-              if (w > maxDim) { h = Math.round(h * maxDim / w); w = maxDim; }
-            } else {
-              if (h > maxDim) { w = Math.round(w * maxDim / h); h = maxDim; }
-            }
-            canvas.width = w;
-            canvas.height = h;
-            canvas.getContext("2d").drawImage(img, 0, 0, w, h);
-            const dataUrl = canvas.toDataURL("image/jpeg", 0.42);
-            resolve({ dataUrl, rawBase64: dataUrl.split(",")[1] });
+            const resizeTo = (maxDim, quality) => {
+              const canvas = document.createElement("canvas");
+              let w = img.width, h = img.height;
+              if (w > h && w > maxDim) { h = Math.round(h * maxDim / w); w = maxDim; }
+              else if (h >= w && h > maxDim) { w = Math.round(w * maxDim / h); h = maxDim; }
+              canvas.width = w; canvas.height = h;
+              canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+              return canvas.toDataURL("image/jpeg", quality);
+            };
+            const dataUrl = resizeTo(480, 0.75);
+            const aiDataUrl = resizeTo(96, 0.30);
+            resolve({ dataUrl, aiBase64: aiDataUrl.split(",")[1] });
           };
         };
       });
@@ -783,52 +430,34 @@
 
     async function handlePhotosSelect(e) {
       const files = Array.from(e.target.files || []);
-      if (files.length === 0) return;
-
+      if (!files.length) return;
       const remaining = MAX_PHOTOS_PER_USER - myDraftPhotos.length;
       if (remaining <= 0) {
         alert("写真は1人最大" + MAX_PHOTOS_PER_USER + "枚までです。");
         e.target.value = "";
         return;
       }
-
       const targetFiles = files.slice(0, remaining);
       if (files.length > remaining) {
         alert("最大" + MAX_PHOTOS_PER_USER + "枚までのため、最初の" + remaining + "枚だけ追加します。");
       }
-
       for (const file of targetFiles) {
         const compressed = await compressImage(file);
         myDraftPhotos.push({
           id: "ph_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
           dataUrl: compressed.dataUrl,
-          rawBase64: compressed.rawBase64,
+          aiBase64: compressed.aiBase64,
           hint: ""
         });
       }
-
       e.target.value = "";
-      renderDraftPhotos();
-    }
-
-    function updateDraftHint(photoId, text) {
-      const item = myDraftPhotos.find(p => p.id === photoId);
-      if (item) item.hint = text;
-    }
-
-    function removeDraftPhoto(photoId) {
-      myDraftPhotos = myDraftPhotos.filter(p => p.id !== photoId);
       renderDraftPhotos();
     }
 
     function renderDraftPhotos() {
       const listEl = document.getElementById("photo-draft-list");
-      const countLabel = document.getElementById("photo-count-label");
-      const addBtn = document.getElementById("btn-add-photo");
-
-      countLabel.innerText = "現在 " + myDraftPhotos.length + " / " + MAX_PHOTOS_PER_USER + " 枚";
-      addBtn.disabled = myDraftPhotos.length >= MAX_PHOTOS_PER_USER;
-
+      document.getElementById("photo-count-label").innerText = "現在 " + myDraftPhotos.length + " / " + MAX_PHOTOS_PER_USER + " 枚";
+      document.getElementById("btn-add-photo").disabled = myDraftPhotos.length >= MAX_PHOTOS_PER_USER;
       listEl.innerHTML = "";
       myDraftPhotos.forEach((p, idx) => {
         const row = document.createElement("div");
@@ -837,33 +466,28 @@
           '<img src="' + p.dataUrl + '" class="photo-draft-thumb" alt="photo-' + (idx + 1) + '">' +
           '<input type="text" class="photo-draft-input" placeholder="' + (idx + 1) + '枚目の裏話・ヒント（任意）" value="' + escapeHtml(p.hint) + '">' +
           '<button type="button" class="btn-remove-photo" title="削除">×</button>';
-        row.querySelector("input").oninput = (ev) => updateDraftHint(p.id, ev.target.value);
-        row.querySelector("button").onclick = () => removeDraftPhoto(p.id);
+        row.querySelector("input").oninput = (ev) => { p.hint = ev.target.value; };
+        row.querySelector("button").onclick = () => {
+          myDraftPhotos = myDraftPhotos.filter(item => item.id !== p.id);
+          renderDraftPhotos();
+        };
         listEl.appendChild(row);
       });
     }
 
-    function escapeHtml(str) {
-      return (str || "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-    }
+    const escapeHtml = (str) => (str || "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
     async function handleEnterRoom() {
       const name = document.getElementById("my-name").value.trim();
       let roomCode = document.getElementById("input-room-code").value.trim();
-
       if (!name) return alert("名前を入力してください");
 
       if (!roomCode) {
         isHost = true;
         roomCode = Math.floor(1000 + Math.random() * 9000).toString();
         await db.ref("rooms/" + roomCode).set({
-          hostName: name,
-          status: "lobby",
-          progress: 0,
-          progressMsg: "準備中...",
-          turnIndex: 0,
-          diceValue: 1,
-          noticeMsg: ""
+          hostName: name, status: "lobby", progress: 0, progressMsg: "準備中...",
+          turnIndex: 0, diceValue: 1, noticeMsg: ""
         });
       } else {
         const check = await db.ref("rooms/" + roomCode).once("value");
@@ -872,62 +496,43 @@
 
       currentRoomCode = roomCode;
       myPlayerId = "p_" + Date.now() + "_" + Math.floor(Math.random() * 100);
-
       const existingSnap = await db.ref("rooms/" + roomCode + "/players").once("value");
       const count = existingSnap.exists() ? Object.keys(existingSnap.val()).length : 0;
 
       await db.ref("rooms/" + roomCode + "/players/" + myPlayerId).set({
-        name: name,
-        color: colors[count % colors.length],
-        ready: false,
-        score: 0,
-        position: 0,
-        finished: false,
-        goalRank: null,
-        skipTurn: false,
-        order: count
+        name, color: colors[count % colors.length], ready: false,
+        score: 0, position: 0, finished: false, goalRank: null, skipTurn: false, order: count
       });
 
       document.getElementById("view-auth").style.display = "none";
       document.getElementById("view-lobby").style.display = "block";
       document.getElementById("lobby-room-code").innerText = currentRoomCode;
-
       if (isHost) {
         document.getElementById("host-options").style.display = "block";
         document.getElementById("btn-start-game").style.display = "block";
         document.getElementById("host-regen-area").style.display = "block";
       }
-
       listenRoom();
     }
 
     async function submitMyData() {
-      if (myDraftPhotos.length === 0) {
-        return alert("最低1枚は写真を追加してください！");
-      }
-      if (myDraftPhotos.length < 3) {
-        const ok = confirm("現在 " + myDraftPhotos.length + " 枚です（おすすめは3〜10枚）。このまま送信しますか？");
-        if (!ok) return;
-      }
+      if (!myDraftPhotos.length) return alert("最低1枚は写真を追加してください！");
+      if (myDraftPhotos.length < 3 && !confirm("現在 " + myDraftPhotos.length + " 枚です（おすすめは3〜10枚）。このまま送信しますか？")) return;
 
       const btn = document.getElementById("btn-submit-photo");
-      const addBtn = document.getElementById("btn-add-photo");
       btn.disabled = true;
-      addBtn.disabled = true;
+      document.getElementById("btn-add-photo").disabled = true;
       btn.innerText = "✅ " + myDraftPhotos.length + "枚を送信完了！他の人を待っています...";
-
       document.querySelectorAll(".photo-draft-input, .btn-remove-photo").forEach(el => el.disabled = true);
 
       const cleanPhotos = myDraftPhotos.map(p => ({
         dataUrl: p.dataUrl,
-        rawBase64: p.rawBase64,
+        aiBase64: p.aiBase64,
         hint: p.hint || ""
       }));
 
       await db.ref("rooms/" + currentRoomCode + "/players/" + myPlayerId).update({
-        photos: cleanPhotos,
-        photoDataUrl: cleanPhotos[0].dataUrl,
-        ready: true
+        photos: cleanPhotos, photoDataUrl: cleanPhotos[0].dataUrl, ready: true
       });
     }
 
@@ -937,10 +542,7 @@
         if (!data) return;
         roomState = data;
 
-        if (data.status === "lobby") {
-          renderLobbyMembers(data.players || {});
-        }
-
+        if (data.status === "lobby") renderLobbyMembers(data.players || {});
         if (data.status === "generating") {
           document.getElementById("view-lobby").style.display = "none";
           document.getElementById("view-game").style.display = "none";
@@ -950,7 +552,6 @@
           document.getElementById("progress-bar-fill").style.width = pct + "%";
           document.getElementById("progress-msg").innerText = data.progressMsg || "AIが盤面を作成中...";
         }
-
         if (data.status === "playing") {
           document.getElementById("view-lobby").style.display = "none";
           document.getElementById("view-loading").style.display = "none";
@@ -967,348 +568,359 @@
         const count = Array.isArray(p.photos) ? p.photos.length : (p.photoDataUrl ? 1 : 0);
         const div = document.createElement("div");
         div.className = "member-item";
-        const avatarHtml = p.photoDataUrl
-          ? '<img src="' + p.photoDataUrl + '" style="width:100%;height:100%;object-fit:cover;">'
-          : '👤';
-        const statusColor = p.ready ? '#2d6a4f' : '#d97706';
-        const statusText = p.ready ? ('✅ 写真 ' + count + '枚 送信済み') : '⏳ 写真を選び中...';
+        const avatarHtml = p.photoDataUrl ? '<img src="' + p.photoDataUrl + '" style="width:100%;height:100%;object-fit:cover;">' : '👤';
         div.innerHTML =
           '<div class="member-avatar" style="border: 2px solid ' + p.color + ';">' + avatarHtml + '</div>' +
           '<div style="flex:1;">' +
             '<div style="font-weight:800; font-size:0.95rem;">' + escapeHtml(p.name) + '</div>' +
-            '<div style="font-size:0.75rem; color:' + statusColor + '; font-weight:bold;">' + statusText + '</div>' +
+            '<div style="font-size:0.75rem; color:' + (p.ready ? '#2d6a4f' : '#d97706') + '; font-weight:bold;">' +
+              (p.ready ? ('✅ 写真 ' + count + '枚 送信済み') : '⏳ 写真を選び中...') +
+            '</div>' +
           '</div>';
         listEl.appendChild(div);
       });
     }
 
-    async function fetchWithTimeout(url, options, timeoutMs = 50000) {
-      const controller = new AbortController();
-      const id = setTimeout(() => controller.abort(), timeoutMs);
-      try {
-        const response = await fetch(url, { ...options, signal: controller.signal });
-        clearTimeout(id);
-        return response;
-      } catch (err) {
-        clearTimeout(id);
-        if (err.name === "AbortError") {
-          throw new Error("タイムアウト（50秒経過）");
-        }
-        throw err;
-      }
-    }
+async function callGeminiFast(apiKey, parts, temperature = 0.85, timeoutMs = 25000) {
+      /* 混雑(high demand)時に別モデルへ自動切替できるよう複数モデルを登録 */
+      const models = [
+        "gemini-2.5-flash-lite",
+        "gemini-2.5-flash",
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ];
+      let lastErr = null;
 
-    function extractJsonArraySafe(rawText) {
-      if (!rawText) return null;
-      const cleaned = rawText.replace(/```json\s*/gi, "").replace(/```\s*/g, "").trim();
-      const startIdx = cleaned.indexOf("[");
-      const endIdx = cleaned.lastIndexOf("]");
-      if (startIdx === -1 || endIdx === -1 || endIdx <= startIdx) return null;
-      try {
-        return JSON.parse(cleaned.slice(startIdx, endIdx + 1));
-      } catch (e) {
-        return null;
+      for (const modelId of models) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), timeoutMs);
+        try {
+          const body = {
+            contents: [{ parts }],
+            generationConfig: { responseMimeType: "application/json", temperature }
+          };
+          if (modelId === "gemini-3.8-flash") {
+            body.generationConfig.thinkingConfig = { thinkingBudget: 0 };
+          }
+          const res = await fetch(
+            "https://generativelanguage.googleapis.com/v1beta/models/" + modelId + ":generateContent?key=" + apiKey.trim(),
+            { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: controller.signal }
+          );
+          clearTimeout(timer);
+
+          if (!res.ok) {
+            const errJson = await res.json().catch(() => ({}));
+            const msg = errJson.error?.message || ("HTTP " + res.status);
+            /* サーバー混雑時は1.5秒だけ待って次のモデルへ自動フォールバック */
+            if (res.status === 503 || msg.includes("high demand") || msg.includes("overloaded")) {
+              await new Promise(r => setTimeout(r, 1500));
+            }
+            throw new Error(msg);
+          }
+
+          const data = await res.json();
+          const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
+          const cleaned = rawText.replace(/```json\s*/gi, "").replace(/```\s*/g, "").trim();
+          const s = cleaned.indexOf("[");
+          const e = cleaned.lastIndexOf("]");
+          if (s === -1 || e <= s) throw new Error("JSON解析失敗");
+          return JSON.parse(cleaned.slice(s, e + 1));
+        } catch (err) {
+          clearTimeout(timer);
+          lastErr = err.name === "AbortError" ? new Error("応答タイムアウト") : err;
+        }
       }
+      throw lastErr || new Error("AI生成失敗");
     }
 
     async function startGame() {
       const playersObj = roomState.players || {};
-      const playerList = Object.entries(playersObj)
-        .map(([id, val]) => ({ id, ...val }))
-        .sort((a, b) => a.order - b.order);
+      const playerList = Object.entries(playersObj).map(([id, val]) => ({ id, ...val })).sort((a, b) => a.order - b.order);
 
       const allPhotos = [];
       playerList.forEach((p) => {
         if (p.ready && Array.isArray(p.photos)) {
           p.photos.forEach((ph, idx) => {
-            if (ph.rawBase64) {
+            const b64 = ph.aiBase64 || ph.rawBase64;
+            if (b64) {
               allPhotos.push({
-                ownerId: p.id,
-                ownerName: p.name,
-                photoNum: idx + 1,
-                dataUrl: ph.dataUrl,
-                rawBase64: ph.rawBase64,
-                hint: ph.hint || ""
+                ownerName: p.name, photoNum: idx + 1,
+                dataUrl: ph.dataUrl, aiBase64: b64, hint: ph.hint || ""
               });
             }
           });
         }
       });
 
-      if (allPhotos.length === 0) {
-        return alert("最低1人は写真を送信してから開始してください！");
-      }
+      if (!allPhotos.length) return alert("最低1人は写真を送信してから開始してください！");
 
       const tone = document.getElementById("tone-select").value;
       const roomRef = db.ref("rooms/" + currentRoomCode);
 
       await roomRef.update({
         status: "generating",
-        progress: 15,
-        progressMsg: "全員の思い出写真（合計" + allPhotos.length + "枚）を集めています..."
+        progress: 25,
+        progressMsg: "高速並列AIで" + allPhotos.length + "枚の思い出を同時解析中..."
       });
 
-      let currentPct = 18;
+      let currentPct = 28;
       const progressTimer = setInterval(() => {
-        if (currentPct < 94) {
-          currentPct += 5;
-          roomRef.update({ progress: Math.min(94, currentPct) });
+        if (currentPct < 92) {
+          currentPct += 12;
+          roomRef.update({ progress: Math.min(92, currentPct) });
         }
-      }, 650);
+      }, 350);
 
       let generatedBoard = null;
 
       try {
         const keySnap = await db.ref("secret_config/geminiApiKey").once("value");
         const fetchedApiKey = keySnap.val();
-        if (!fetchedApiKey) {
-          throw new Error("データベースにAPIキーが設定されていません。");
-        }
-        generatedBoard = await generateBoardWithGemini(fetchedApiKey, allPhotos, tone, (msg) => {
-          roomRef.update({ progressMsg: msg });
-        });
+        if (!fetchedApiKey) throw new Error("データベースにAPIキーが設定されていません。");
+
+        generatedBoard = await generateBoardParallel(fetchedApiKey, allPhotos, tone);
       } catch (err) {
-        alert("⚠️ AI生成エラーが発生したため、仮の盤面を作成します。\n\nゲーム画面右上の「🔄 AIで盤面を再生成」を押すと再挑戦できます。\n\n【エラー原因】\n" + err.message);
+        alert("⚠️ AI生成エラーが発生したため、仮の盤面を作成します。\n\n右上の「🔄 AIで盤面を再生成」で再挑戦できます。\n\n【原因】" + err.message);
         generatedBoard = buildFallbackBoard(allPhotos);
       } finally {
         clearInterval(progressTimer);
       }
 
-      await roomRef.update({
-        progress: 100,
-        progressMsg: "🎉 思い出すごろくが完成しました！"
-      });
+      await roomRef.update({ progress: 100, progressMsg: "🎉 思い出すごろくが完成しました！" });
 
       for (const p of playerList) {
         await db.ref("rooms/" + currentRoomCode + "/players/" + p.id).update({
-          position: 0,
-          score: 0,
-          finished: false,
-          goalRank: null,
-          skipTurn: false
+          position: 0, score: 0, finished: false, goalRank: null, skipTurn: false
         });
       }
 
       setTimeout(async () => {
-        await roomRef.update({
-          status: "playing",
-          board: generatedBoard,
-          turnIndex: 0,
-          activeModal: null,
-          noticeMsg: ""
-        });
-      }, 350);
+        await roomRef.update({ status: "playing", board: generatedBoard, turnIndex: 0, activeModal: null, noticeMsg: "" });
+      }, 200);
     }
 
-    async function generateBoardWithGemini(apiKey, allPhotos, tone, onStatusUpdate) {
-      const totalTiles = Math.min(Math.max(Math.round(allPhotos.length * 1.6) + 4, 14), 26);
-      const toneText = tone === "funny"
-        ? "爆笑・ハッピーツッコミ系（写真の中のポーズ、服装、背景、食べ物にユーモアたっぷりにツッコミを入れつつ、読んでいて楽しくて明るい気分になるポジティブな実況にする。「被害者」「恐怖」「最悪」などのネガティブ・攻撃的な言葉は使わず、仲の良さやハッピーな盛り上がりを表現すること）"
-        : tone === "emotional"
-        ? "感動・エモい系（写真の空気感や表情から、当時の絆や青春の尊さをエモく描写する）"
-        : "マイルド安心系（平和でほのぼのとした楽しい思い出として描写する）";
+  /* 利用可能なFlashモデルを自動取得し、混雑時は待機して別モデルへ切り替える */
+    async function callGeminiFast(apiKey, parts, temperature = 0.85, timeoutMs = 30000) {
+      const cleanKey = apiKey.trim();
+      let candidateModels = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-3.8-flash", "gemini-3.5-flash-lite"];
 
-      const prompt =
-        "パーティーゲーム作家として、提供された" + allPhotos.length + "枚の写真とヒントから全" + totalTiles + "マスの人生ゲーム盤面をJSON配列のみで出力してください。\n" +
-        "【演出トーン】" + toneText + "\n" +
-        "【ルール】\n" +
-        "1. index 0 は type:\"start\"（points:0, effect:\"none\", mission:\"\"）、最後のマスは type:\"goal\"（points:200, effect:\"none\", mission:\"\", desc:\"ゴール到達おめでとう！到着順ボーナスを獲得！\"）。\n" +
-        "2. 全写真（photoIndex: 0〜" + (allPhotos.length - 1) + "）を必ず1回ずつ type:\"photo\" として配置。写真の内容・投稿者名・ヒントを絡めた明るく楽しい解説文（desc）を書くこと。写真マスの mission は基本的に空文字 \"\" にし、特にポーズが印象的な1枚だけに動作お題を入れること。\n" +
-        "3. 写真マスの合間には、以下のマスをバランスよく配置すること（動作系お題は盤面全体で1〜2マスだけに抑える）：\n" +
-        "   - type:\"link\"（写真の裏ストーリーや後日談。mission は空文字 \"\"）\n" +
-        "   - type:\"skip\"（1回休み：effect:\"skip\", mission:\"\"。例：「ご飯が美味しすぎて満腹で動けない！1回休み」）\n" +
-        "   - type:\"move\"（進む・戻る：effect:\"move\", moveSteps:-2〜+2の0以外の整数, mission:\"\"。例：「テンション最高潮で2マス進む！」）\n" +
-        "   - type:\"quiz\"（思い出クイズ：mission に質問を書く）\n" +
-        "   - type:\"action\"（動作系ポーズお題：盤面全体で1マスだけ配置し、mission にポーズ再現などのお題を書く）\n" +
-        "【JSON配列要素の形式】\n" +
-        "{\"type\":\"start\"|\"photo\"|\"link\"|\"skip\"|\"move\"|\"quiz\"|\"action\"|\"goal\",\"photoIndex\":0,\"date\":\"短い見出し\",\"title\":\"タイトル(15字以内)\",\"desc\":\"明るく面白い解説(45字以内)\",\"mission\":\"お題やクイズ(通常は空文字)\",\"effect\":\"none\"|\"skip\"|\"move\",\"moveSteps\":0,\"points\":150}";
-
-      const parts = [{ text: prompt }];
-      allPhotos.forEach((ph, idx) => {
-        parts.push({
-          text: "[photoIndex:" + idx + "] 投稿者:" + ph.ownerName + " / ヒント:" + (ph.hint || "なし")
-        });
-        parts.push({ inline_data: { mime_type: "image/jpeg", data: ph.rawBase64 } });
-      });
-
-      const candidateModels = [
-        {
-          id: "gemini-3.8-flash",
-          label: "高速AI(3.8-flash)で" + allPhotos.length + "枚の盤面を生成中...",
-          config: {
-            responseMimeType: "application/json",
-            thinkingConfig: { thinkingBudget: 0 },
-            temperature: 0.85
-          }
-        },
-        {
-          id: "gemini-3.8-flash",
-          label: "AIが盤面の表現をブラッシュアップ中（再試行）...",
-          config: {
-            responseMimeType: "application/json",
-            thinkingConfig: { thinkingBudget: 0 },
-            temperature: 0.7
-          }
-        },
-        {
-          id: "gemini-3.5-flash-lite",
-          label: "軽量AI(3.5-flash-lite)で盤面を生成中...",
-          config: {
-            responseMimeType: "application/json",
-            temperature: 0.8
+      try {
+        const listRes = await fetch("https://generativelanguage.googleapis.com/v1beta/models?key=" + cleanKey);
+        if (listRes.ok) {
+          const listData = await listRes.json();
+          const availableFlash = (listData.models || [])
+            .filter(m => (m.supportedGenerationMethods || []).includes("generateContent"))
+            .map(m => m.name.replace("models/", ""))
+            .filter(name => name.includes("flash") && !name.includes("thinking") && !name.includes("audio") && !name.includes("image"));
+          if (availableFlash.length > 0) {
+            candidateModels = [...new Set([...availableFlash, ...candidateModels])];
           }
         }
-      ];
+      } catch (e) {
+        /* 一覧取得に失敗した場合はデフォルト候補を使用 */
+      }
 
-      const errorDetails = [];
+      const errorLogs = [];
 
-      for (const model of candidateModels) {
-        onStatusUpdate(model.label);
-        try {
-          const res = await fetchWithTimeout(
-            "https://generativelanguage.googleapis.com/v1beta/models/" + model.id + ":generateContent?key=" + apiKey.trim(),
-            {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                contents: [{ parts }],
-                generationConfig: model.config
-              })
-            },
-            50000
-          );
+      for (const modelId of candidateModels) {
+        for (let attempt = 1; attempt <= 2; attempt++) {
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), timeoutMs);
+          try {
+            const body = {
+              contents: [{ parts }],
+              generationConfig: { responseMimeType: "application/json", temperature }
+            };
+            const res = await fetch(
+              "https://generativelanguage.googleapis.com/v1beta/models/" + modelId + ":generateContent?key=" + cleanKey,
+              { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: controller.signal }
+            );
+            clearTimeout(timer);
 
-          if (res.ok) {
-            const data = await res.json();
-            const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
-            const parsed = extractJsonArraySafe(rawText);
-            if (!Array.isArray(parsed) || parsed.length < 3) {
-              throw new Error("JSONデータの読み取り失敗");
+            if (!res.ok) {
+              const errJson = await res.json().catch(() => ({}));
+              const msg = errJson.error?.message || ("HTTP " + res.status);
+              /* 404(存在しないモデル)はリトライせず即座に次のモデルへ */
+              if (res.status === 404) {
+                errorLogs.push(modelId + ": モデル未対応(404)");
+                break;
+              }
+              /* 混雑(503)や回数制限(429)は2.5秒待って再試行 */
+              if (res.status === 503 || res.status === 429 || msg.includes("high demand")) {
+                errorLogs.push(modelId + "(" + attempt + "回目): サーバー混雑");
+                await new Promise(r => setTimeout(r, 2500));
+                continue;
+              }
+              errorLogs.push(modelId + ": " + msg);
+              break;
             }
 
-            /* ポーズ・お題（action/mission）が多すぎる場合は最大2マスまでに自動調整 */
-            let actionCount = 0;
-
-            return parsed.map((t, idx, arr) => {
-              const isStart = idx === 0;
-              const isGoal = idx === arr.length - 1;
-              const matchedPhoto = (t.type === "photo" && t.photoIndex !== undefined && allPhotos[t.photoIndex])
-                ? allPhotos[t.photoIndex] : null;
-              const effect = (isStart || isGoal) ? "none" : (t.effect || (t.type === "skip" ? "skip" : t.type === "move" ? "move" : "none"));
-              const moveSteps = effect === "move" ? (Number(t.moveSteps) || 1) : 0;
-
-              let missionText = (isStart || isGoal) ? "" : (t.mission || "");
-              if (missionText && t.type !== "quiz") {
-                actionCount++;
-                if (actionCount > 2) {
-                  missionText = "";
-                }
-              }
-
-              const resolvedType = isStart
-                ? "start"
-                : isGoal
-                  ? "goal"
-                  : (t.type === "action" && !missionText)
-                    ? "link"
-                    : (t.type || "link");
-
-              return {
-                id: idx,
-                type: resolvedType,
-                date: t.date || (isStart ? "START" : isGoal ? "GOAL" : "思い出"),
-                title: t.title || "イベント",
-                desc: t.desc || "",
-                mission: missionText,
-                effect: effect,
-                moveSteps: moveSteps,
-                points: typeof t.points === "number" ? t.points : 100,
-                photoUrl: matchedPhoto ? matchedPhoto.dataUrl : ""
-              };
-            });
+            const data = await res.json();
+            const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
+            const cleaned = rawText.replace(/```json\s*/gi, "").replace(/```\s*/g, "").trim();
+            const s = cleaned.indexOf("[");
+            const e = cleaned.lastIndexOf("]");
+            if (s === -1 || e <= s) {
+              errorLogs.push(modelId + ": JSON解析失敗");
+              break;
+            }
+            return JSON.parse(cleaned.slice(s, e + 1));
+          } catch (err) {
+            clearTimeout(timer);
+            const reason = err.name === "AbortError" ? "タイムアウト" : err.message;
+            errorLogs.push(modelId + ": " + reason);
+            break;
           }
-
-          const errJson = await res.json().catch(() => ({}));
-          const msg = errJson.error?.message || ("HTTP " + res.status);
-          errorDetails.push("[" + model.id + "] " + msg);
-        } catch (err) {
-          errorDetails.push("[" + model.id + "] " + err.message);
         }
       }
 
-      throw new Error(errorDetails.join("\n"));
+      throw new Error(errorLogs.slice(0, 4).join(" / ") || "全モデルでAI生成に失敗しました");
+    }
+
+    /* 一斉送信(Promise.all)をやめ、超軽量画像(96px)を1回の通信で安全に生成 */
+    async function generateBoardParallel(apiKey, allPhotos, tone) {
+      const totalTiles = Math.min(Math.max(Math.round(allPhotos.length * 1.7) + 4, 15), 26);
+      const targetQuizCount = totalTiles >= 18 ? 3 : 2;
+      const targetPoseCount = 2;
+
+      const toneText = tone === "funny"
+        ? "爆笑・ハッピーツッコミ系（明るく前向きなユーモア実況。ネガティブ表現は使わない）"
+        : tone === "emotional"
+        ? "感動・エモい系（仲の良さや青春の絆を温かく描写）"
+        : "マイルド安心系（平和でほのぼのとした楽しい思い出）";
+
+      const prompt =
+        "全" + totalTiles + "マスの人生ゲーム盤面をJSON配列のみで出力。\n" +
+        "トーン:" + toneText + "\n" +
+        "条件:\n" +
+        "1. index 0 は type:\"start\"(points:0)、最後は type:\"goal\"(points:200)。\n" +
+        "2. 全写真(photoIndex:0〜" + (allPhotos.length - 1) + ")を1回ずつ type:\"photo\" で配置し、投稿者名とヒントを絡めた楽しい解説(desc)を書く。\n" +
+        "3. 合間に以下を配置:\n" +
+        "   - type:\"quiz\"(思い出クイズ): 合計" + targetQuizCount + "マス配置し、missionに質問を書く\n" +
+        "   - type:\"action\"(ポーズお題): 合計" + targetPoseCount + "マス配置し、missionに「〇〇のポーズを再現しよう！」等の動作お題を書く\n" +
+        "   - type:\"skip\"(1回休み): 1〜2マス配置(effect:\"skip\")\n" +
+        "   - type:\"move\"(進む・戻る): 1〜2マス配置(effect:\"move\", moveSteps:-2〜+2の非0整数)\n" +
+        "   - type:\"link\"(裏話): 残りのマス(missionは空文字)\n" +
+        "JSON形式:\n" +
+        "[{\"type\":\"start\"|\"photo\"|\"quiz\"|\"action\"|\"skip\"|\"move\"|\"link\"|\"goal\",\"photoIndex\":0,\"date\":\"見出し(6字以内)\",\"title\":\"タイトル(14字以内)\",\"desc\":\"解説(36字以内)\",\"mission\":\"お題や質問(通常は空文字)\",\"effect\":\"none\"|\"skip\"|\"move\",\"moveSteps\":0,\"points\":150}]";
+
+      const parts = [{ text: prompt }];
+      allPhotos.forEach((ph, idx) => {
+        parts.push({ text: "[photo:" + idx + "]" + ph.ownerName + (ph.hint ? "(" + ph.hint + ")" : "") });
+        parts.push({ inline_data: { mime_type: "image/jpeg", data: ph.aiBase64 } });
+      });
+
+      const parsed = await callGeminiFast(apiKey, parts, 0.85, 30000);
+      let poseCount = 0;
+      let quizCount = 0;
+
+      const normalized = parsed.map((t, idx, arr) => {
+        const isStart = idx === 0;
+        const isGoal = idx === arr.length - 1;
+        const matchedPhoto = (t.type === "photo" && t.photoIndex !== undefined && allPhotos[t.photoIndex])
+          ? allPhotos[t.photoIndex] : null;
+        const effect = (isStart || isGoal) ? "none" : (t.effect || (t.type === "skip" ? "skip" : t.type === "move" ? "move" : "none"));
+        const moveSteps = effect === "move" ? (Number(t.moveSteps) || 1) : 0;
+
+        let tileType = isStart ? "start" : isGoal ? "goal" : (t.type || "link");
+        let missionText = (isStart || isGoal) ? "" : (t.mission || "");
+
+        if (tileType === "quiz") {
+          quizCount++;
+          if (!missionText) missionText = "この日の思い出で一番印象に残っていることは？";
+        } else if (missionText || tileType === "action") {
+          poseCount++;
+          if (poseCount > targetPoseCount) {
+            missionText = "";
+            if (tileType === "action") tileType = "link";
+          } else if (!missionText) {
+            missionText = "直前の写真のポーズを全員で5秒間再現しよう！";
+          }
+        }
+
+        return {
+          id: idx, type: tileType,
+          date: t.date || (isStart ? "START" : isGoal ? "GOAL" : "思い出"),
+          title: t.title || "イベント", desc: t.desc || "", mission: missionText,
+          effect, moveSteps, points: typeof t.points === "number" ? t.points : 100,
+          photoUrl: matchedPhoto ? matchedPhoto.dataUrl : ""
+        };
+      });
+
+      const fallbackPoses = [
+        "直前の写真のポーズを全員で全力再現しよう！",
+        "カメラに向かって最高のキメ顔＆ピースを5秒キープ！"
+      ];
+      for (let i = 1; i < normalized.length - 1 && poseCount < targetPoseCount; i++) {
+        const item = normalized[i];
+        if (item.effect === "none" && !item.mission && item.type !== "quiz") {
+          if (item.type === "link") item.type = "action";
+          item.mission = fallbackPoses[poseCount % fallbackPoses.length];
+          poseCount++;
+        }
+      }
+
+      const fallbackQuizzes = [
+        "この思い出の中で一番笑ったハプニングは何だった？",
+        "この時みんなが一番テンション上がった瞬間を当てよう！",
+        "もう一度このメンバーで行くなら次はどこに行きたい？"
+      ];
+      for (let i = 1; i < normalized.length - 1 && quizCount < targetQuizCount; i++) {
+        const item = normalized[i];
+        if (item.type === "link" && item.effect === "none" && !item.mission) {
+          item.type = "quiz"; item.date = "クイズ"; item.title = "思い出クイズタイム！";
+          item.desc = "当時の記憶をたどってクイズに答えよう！";
+          item.mission = fallbackQuizzes[quizCount % fallbackQuizzes.length];
+          quizCount++;
+        }
+      }
+
+      return normalized;
     }
 
     function buildFallbackBoard(allPhotos) {
       const board = [
         { id: 0, type: "start", date: "START", title: "旅の始まり", desc: "全員集合！思い出すごろくスタート！", mission: "", effect: "none", moveSteps: 0, points: 0, photoUrl: "" }
       ];
+      let poseAdded = 0;
       allPhotos.forEach((ph, idx) => {
+        const addPose = poseAdded < 2 && (idx === 0 || idx === Math.floor(allPhotos.length / 2));
+        if (addPose) poseAdded++;
         board.push({
-          id: board.length,
-          type: "photo",
-          date: ph.ownerName + "の" + ph.photoNum + "枚目",
-          title: ph.hint || (ph.ownerName + "の思い出ショット"),
-          desc: "「" + (ph.hint || "最高の瞬間") + "」のハッピーな一枚！",
-          mission: idx === 0 ? ("この写真の" + ph.ownerName + "のポーズをみんなで再現しよう！") : "",
-          effect: "none",
-          moveSteps: 0,
-          points: 200,
-          photoUrl: ph.dataUrl
+          id: board.length, type: "photo", date: ph.ownerName + "の" + ph.photoNum + "枚目",
+          title: ph.hint || (ph.ownerName + "の思い出"), desc: "「" + (ph.hint || "最高の瞬間") + "」のハッピーな一枚！",
+          mission: addPose ? ("この写真の" + ph.ownerName + "のポーズをみんなで再現しよう！") : "",
+          effect: "none", moveSteps: 0, points: 200, photoUrl: ph.dataUrl
         });
         if (idx % 3 === 0) {
           board.push({
-            id: board.length,
-            type: "skip",
-            date: "休憩タイム",
-            title: "居心地が良すぎて1回休み",
-            desc: "楽しすぎてその場から動けない！次のターンは1回休み！",
-            mission: "",
-            effect: "skip",
-            moveSteps: 0,
-            points: 100,
-            photoUrl: ""
+            id: board.length, type: "quiz", date: "クイズ", title: ph.ownerName + "の思い出クイズ！",
+            desc: "この時の裏話をみんなで当てよう！", mission: "この時" + ph.ownerName + "が一番テンション上がった出来事は何だった？",
+            effect: "none", moveSteps: 0, points: 150, photoUrl: ""
           });
         } else if (idx % 3 === 1) {
           board.push({
-            id: board.length,
-            type: "move",
-            date: "ダッシュ！",
-            title: "テンション爆上がりで1マス進む",
-            desc: "最高の思い出を思い出して足取りが軽い！",
-            mission: "",
-            effect: "move",
-            moveSteps: 1,
-            points: 150,
-            photoUrl: ""
+            id: board.length, type: "skip", date: "休憩タイム", title: "楽しすぎて1回休み",
+            desc: "居心地が良すぎて動けない！次のターンは1回休み！", mission: "",
+            effect: "skip", moveSteps: 0, points: 100, photoUrl: ""
           });
         } else {
           board.push({
-            id: board.length,
-            type: "link",
-            date: "裏話",
-            title: ph.ownerName + "のハッピーエピソード",
-            desc: "このあとみんなで大笑いした楽しい思い出！",
-            mission: "",
-            effect: "none",
-            moveSteps: 0,
-            points: 150,
-            photoUrl: ""
+            id: board.length, type: "move", date: "ダッシュ！", title: "テンション最高潮で1マス進む",
+            desc: "最高の思い出を思い出して足取りが軽い！", mission: "",
+            effect: "move", moveSteps: 1, points: 150, photoUrl: ""
           });
         }
       });
       board.push({
-        id: board.length, type: "goal", date: "GOAL", title: "感動のゴール！", desc: "最高の思い出をありがとう！ゴール順ボーナス獲得！", mission: "", effect: "none", moveSteps: 0, points: 200, photoUrl: ""
+        id: board.length, type: "goal", date: "GOAL", title: "感動のゴール！", desc: "最高の思い出をありがとう！到着順ボーナス獲得！", mission: "", effect: "none", moveSteps: 0, points: 200, photoUrl: ""
       });
       return board;
     }
 
     function renderGame(data) {
       const playersObj = data.players || {};
-      const playerList = Object.entries(playersObj)
-        .map(([id, val]) => ({ id, ...val }))
-        .sort((a, b) => a.order - b.order);
-
+      const playerList = Object.entries(playersObj).map(([id, val]) => ({ id, ...val })).sort((a, b) => a.order - b.order);
       const board = data.board || [];
       const lastIndex = board.length - 1;
 
@@ -1319,10 +931,7 @@
       if (!allFinished && playerList[turnIdx] && (playerList[turnIdx].finished || (playerList[turnIdx].position || 0) >= lastIndex)) {
         for (let i = 1; i <= playerList.length; i++) {
           const candIdx = (turnIdx + i) % playerList.length;
-          if (!playerList[candIdx].finished && (playerList[candIdx].position || 0) < lastIndex) {
-            turnIdx = candIdx;
-            break;
-          }
+          if (!playerList[candIdx].finished && (playerList[candIdx].position || 0) < lastIndex) { turnIdx = candIdx; break; }
         }
       }
 
@@ -1335,11 +944,7 @@
       barEl.innerHTML = "";
       playerList.forEach((p, idx) => {
         const isDone = p.finished || (p.position || 0) >= lastIndex;
-        const rankMedal = p.goalRank === 1 ? "🥇1位ゴール"
-          : p.goalRank === 2 ? "🥈2位ゴール"
-          : p.goalRank === 3 ? "🥉3位ゴール"
-          : isDone ? ("🏁" + (p.goalRank || "") + "位ゴール") : "";
-
+        const rankMedal = p.goalRank === 1 ? "🥇1位ゴール" : p.goalRank === 2 ? "🥈2位ゴール" : p.goalRank === 3 ? "🥉3位ゴール" : isDone ? ("🏁" + (p.goalRank || "") + "位ゴール") : "";
         const chip = document.createElement("div");
         chip.className = "player-chip " + (isDone ? "finished" : (p.skipTurn ? "skipped" : (idx === turnIdx ? "active" : "")));
         chip.innerHTML =
@@ -1360,7 +965,6 @@
         turnLabel.innerText = "🎉 全員ゴールしました！";
         rollBtn.disabled = true;
         rollBtn.innerText = "ゲーム終了";
-
         const sortedByScore = [...playerList].sort((a, b) => (b.score || 0) - (a.score || 0));
         const rankListEl = document.getElementById("ranking-list");
         rankListEl.innerHTML = "";
@@ -1369,9 +973,7 @@
           const goalInfo = p.goalRank ? ("（" + p.goalRank + "着ゴール）") : "";
           const row = document.createElement("div");
           row.className = "ranking-row";
-          row.innerHTML =
-            '<span>' + medal + ' ' + escapeHtml(p.name) + '<small style="color:#64748b; font-weight:700;">' + goalInfo + '</small></span>' +
-            '<span style="color:#ec4899;">' + p.score + ' pt</span>';
+          row.innerHTML = '<span>' + medal + ' ' + escapeHtml(p.name) + '<small style="color:#64748b;">' + goalInfo + '</small></span><span style="color:#ec4899;">' + p.score + ' pt</span>';
           rankListEl.appendChild(row);
         });
         resultBanner.style.display = "block";
@@ -1380,28 +982,21 @@
         const noticePrefix = data.noticeMsg ? (data.noticeMsg + " ／ ") : "";
         if (amIFinished) {
           turnLabel.innerText = noticePrefix + "🏁 あなたは" + (me.goalRank || "") + "位でゴール済み！（" + activePlayer.name + " がプレイ中）";
-          rollBtn.disabled = true;
-          rollBtn.innerText = "ゴール済み（観戦中）";
+          rollBtn.disabled = true; rollBtn.innerText = "ゴール済み（観戦中）";
         } else if (isMyTurn) {
           if (me.skipTurn) {
             turnLabel.innerText = "💤 あなたは1回休み中です！ボタンを押してターンを消化";
-            rollBtn.disabled = Boolean(data.activeModal);
-            rollBtn.innerText = "💤 1回休みを消化する";
+            rollBtn.disabled = Boolean(data.activeModal); rollBtn.innerText = "💤 1回休みを消化する";
           } else {
-            turnLabel.innerText = noticePrefix + (activePlayers.length === 1
-              ? "🔥 残り1人！ゴールするまであなたのターンです！"
-              : "🔥 あなたのターンです！");
-            rollBtn.disabled = Boolean(data.activeModal);
-            rollBtn.innerText = "サイコロを振る！";
+            turnLabel.innerText = noticePrefix + (activePlayers.length === 1 ? "🔥 残り1人！ゴールするまであなたのターンです！" : "🔥 あなたのターンです！");
+            rollBtn.disabled = Boolean(data.activeModal); rollBtn.innerText = "サイコロを振る！";
           }
         } else {
           turnLabel.innerText = noticePrefix + "⏳ " + (activePlayer ? activePlayer.name : "") + " のターン...";
-          rollBtn.disabled = true;
-          rollBtn.innerText = "相手の操作待ち";
+          rollBtn.disabled = true; rollBtn.innerText = "相手の操作待ち";
         }
       }
 
-      /* PC全画面・半画面・スマホすべてで常に4列S字配置 */
       const gridEl = document.getElementById("board-grid");
       gridEl.innerHTML = "";
       const cols = 4;
@@ -1411,11 +1006,9 @@
         const row = Math.floor(stepIdx / cols);
         const colInRow = stepIdx % cols;
         const visualCol = (row % 2 === 1) ? (cols - 1 - colInRow) : colInRow;
-        const visualOrder = row * cols + visualCol;
-
         const card = document.createElement("div");
         card.className = "tile-card " + tile.type;
-        card.style.order = visualOrder;
+        card.style.order = row * cols + visualCol;
         card.dataset.step = stepIdx;
 
         let effectBadgeHtml = "";
@@ -1425,26 +1018,19 @@
           const mvText = tile.moveSteps > 0 ? ("🚀 " + tile.moveSteps + "マス進む") : ("↩️ " + Math.abs(tile.moveSteps) + "マス戻る");
           effectBadgeHtml = '<div><span class="tile-effect-pill">' + mvText + '</span></div>';
         } else if (tile.mission) {
-          const pillLabel = tile.type === "quiz" ? "❓ クイズ" : "🤸 ポーズお題";
-          effectBadgeHtml = '<div><span class="tile-effect-pill action-pill">' + pillLabel + '</span></div>';
+          effectBadgeHtml = tile.type === "quiz"
+            ? '<div><span class="tile-effect-pill quiz-pill">❓ クイズ</span></div>'
+            : '<div><span class="tile-effect-pill action-pill">🤸 ポーズお題</span></div>';
         }
 
-        const imgTag = photoUrl
-          ? '<img src="' + photoUrl + '" class="tile-thumb" alt="photo" onload="drawForestPath()">'
-          : '';
-        const ptsText = stepIdx === lastIndex
-          ? "👑 順位ボーナス"
-          : ((tile.points >= 0 ? "+" : "") + tile.points + " pt");
+        const imgTag = photoUrl ? '<img src="' + photoUrl + '" class="tile-thumb" alt="photo" onload="drawForestPath()">' : '';
+        const ptsText = stepIdx === lastIndex ? "👑 順位ボーナス" : ((tile.points >= 0 ? "+" : "") + tile.points + " pt");
 
         card.innerHTML =
           '<div>' +
-            '<div class="tile-header">' +
-              '<span class="step-num">' + (stepIdx + 1) + '</span>' +
-              '<span class="tile-badge">' + escapeHtml(tile.date) + '</span>' +
-            '</div>' +
+            '<div class="tile-header"><span class="step-num">' + (stepIdx + 1) + '</span><span class="tile-badge">' + escapeHtml(tile.date) + '</span></div>' +
             '<div class="tile-title">' + escapeHtml(tile.title) + '</div>' +
-            effectBadgeHtml +
-            imgTag +
+            effectBadgeHtml + imgTag +
           '</div>' +
           '<div class="tile-pts">' + ptsText + '</div>' +
           '<div class="pawns-dock" id="dock-' + tile.id + '"></div>';
@@ -1453,12 +1039,10 @@
       });
 
       playerList.forEach((p) => {
-        const pos = Math.min(p.position || 0, lastIndex);
-        const dock = document.getElementById("dock-" + pos);
+        const dock = document.getElementById("dock-" + Math.min(p.position || 0, lastIndex));
         if (dock) {
           const pawn = document.createElement("div");
-          pawn.className = "pawn";
-          pawn.style.backgroundColor = p.color;
+          pawn.className = "pawn"; pawn.style.backgroundColor = p.color;
           dock.appendChild(pawn);
         }
       });
@@ -1478,17 +1062,14 @@
         document.getElementById("modal-desc").innerText = tile.desc;
 
         const imgEl = document.getElementById("modal-img");
-        if (tile.photoUrl) {
-          imgEl.src = tile.photoUrl;
-          imgEl.style.display = "block";
-        } else {
-          imgEl.style.display = "none";
-        }
+        if (tile.photoUrl) { imgEl.src = tile.photoUrl; imgEl.style.display = "block"; }
+        else { imgEl.style.display = "none"; }
 
         const missionEl = document.getElementById("modal-mission");
         if (tile.mission) {
           const icon = tile.type === "quiz" ? "❓" : "🤸";
-          missionEl.innerHTML = icon + " <strong>チャレンジ:</strong> " + escapeHtml(tile.mission);
+          const label = tile.type === "quiz" ? "クイズ" : "ポーズお題";
+          missionEl.innerHTML = icon + " <strong>" + label + ":</strong> " + escapeHtml(tile.mission);
           missionEl.style.display = "block";
         } else {
           missionEl.style.display = "none";
@@ -1501,9 +1082,7 @@
           effectEl.style.display = "block";
         } else if (!mInfo.isGoal && tile.effect === "move" && tile.moveSteps) {
           effectEl.className = "modal-effect-box";
-          effectEl.innerText = tile.moveSteps > 0
-            ? ("🚀 効果発動：このあとさらに " + tile.moveSteps + "マス進みます！")
-            : ("↩️ 効果発動：このあと " + Math.abs(tile.moveSteps) + "マス戻ります！");
+          effectEl.innerText = tile.moveSteps > 0 ? ("🚀 効果発動：このあとさらに " + tile.moveSteps + "マス進みます！") : ("↩️ 効果発動：このあと " + Math.abs(tile.moveSteps) + "マス戻ります！");
           effectEl.style.display = "block";
         } else {
           effectEl.style.display = "none";
@@ -1523,16 +1102,11 @@
         const closeBtn = document.getElementById("btn-close-modal");
         if (mInfo.playerId === myPlayerId) {
           closeBtn.style.display = "block";
-          closeBtn.innerText = mInfo.isGoal
-            ? "ゴールを確定する！"
-            : (tile.effect === "move" && tile.moveSteps)
-              ? "マスを移動する！"
-              : "次のターンへ進める！";
+          closeBtn.innerText = mInfo.isGoal ? "ゴールを確定する！" : (tile.effect === "move" && tile.moveSteps) ? "マスを移動する！" : "次のターンへ進める！";
           closeBtn.onclick = closeSyncedModal;
         } else {
           closeBtn.style.display = "none";
         }
-
         modalEl.classList.add("active");
       } else {
         modalEl.classList.remove("active");
@@ -1543,38 +1117,23 @@
       const svg = document.getElementById("forest-path-svg");
       const wrapper = document.getElementById("forest-board-wrapper");
       if (!svg || !wrapper) return;
-
-      const cards = Array.from(document.querySelectorAll(".tile-card"))
-        .sort((a, b) => Number(a.dataset.step) - Number(b.dataset.step));
-
+      const cards = Array.from(document.querySelectorAll(".tile-card")).sort((a, b) => Number(a.dataset.step) - Number(b.dataset.step));
       if (cards.length < 2) return;
 
       const wrapRect = wrapper.getBoundingClientRect();
       const points = cards.map((card) => {
         const r = card.getBoundingClientRect();
-        return {
-          x: r.left - wrapRect.left + r.width / 2,
-          y: r.top - wrapRect.top + r.height / 2
-        };
+        return { x: r.left - wrapRect.left + r.width / 2, y: r.top - wrapRect.top + r.height / 2 };
       });
 
       let pathD = "M " + points[0].x + " " + points[0].y;
       let arrowsHtml = "";
-
       for (let i = 1; i < points.length; i++) {
-        const prev = points[i - 1];
-        const curr = points[i];
+        const prev = points[i - 1], curr = points[i];
         pathD += " L " + curr.x + " " + curr.y;
-
-        const midX = (prev.x + curr.x) / 2;
-        const midY = (prev.y + curr.y) / 2;
+        const midX = (prev.x + curr.x) / 2, midY = (prev.y + curr.y) / 2;
         const angle = Math.atan2(curr.y - prev.y, curr.x - prev.x) * (180 / Math.PI);
-
-        arrowsHtml +=
-          '<g transform="translate(' + midX + ', ' + midY + ') rotate(' + angle + ')">' +
-            '<circle r="8" fill="#7f5539" />' +
-            '<path d="M -2.5 -3 L 3 0 L -2.5 3" fill="none" stroke="#fffdf7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />' +
-          '</g>';
+        arrowsHtml += '<g transform="translate(' + midX + ', ' + midY + ') rotate(' + angle + ')"><circle r="8" fill="#7f5539" /><path d="M -2.5 -3 L 3 0 L -2.5 3" fill="none" stroke="#fffdf7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></g>';
       }
 
       svg.innerHTML =
@@ -1587,109 +1146,68 @@
     let resizeTimer;
     window.addEventListener("resize", () => {
       clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(() => {
-        if (roomState && roomState.status === "playing") renderGame(roomState);
-      }, 120);
+      resizeTimer = setTimeout(() => { if (roomState && roomState.status === "playing") renderGame(roomState); }, 120);
     });
 
     function getNextUnfinishedTurnIndex(playerList, currentTurn, lastIndex, overrideId, overrideFinished) {
       for (let i = 1; i <= playerList.length; i++) {
         const candIdx = (currentTurn + i) % playerList.length;
         const cand = playerList[candIdx];
-        const isDone = (cand.id === overrideId)
-          ? overrideFinished
-          : (cand.finished || (cand.position || 0) >= lastIndex);
-        if (!isDone) {
-          return candIdx;
-        }
+        const isDone = (cand.id === overrideId) ? overrideFinished : (cand.finished || (cand.position || 0) >= lastIndex);
+        if (!isDone) return candIdx;
       }
       return currentTurn;
     }
 
     async function rollDice() {
       const playersObj = roomState.players || {};
-      const playerList = Object.entries(playersObj)
-        .map(([id, val]) => ({ id, ...val }))
-        .sort((a, b) => a.order - b.order);
-
+      const playerList = Object.entries(playersObj).map(([id, val]) => ({ id, ...val })).sort((a, b) => a.order - b.order);
       const me = playersObj[myPlayerId];
       const board = roomState.board || [];
       const lastIndex = board.length - 1;
-
       if (!me || me.finished || (me.position || 0) >= lastIndex) return;
 
-      /* 1回休み状態だった場合はターンを消化して次へ */
       if (me.skipTurn) {
-        const currentTurn = roomState.turnIndex || 0;
-        const nextTurn = getNextUnfinishedTurnIndex(playerList, currentTurn, lastIndex, myPlayerId, false);
-        await db.ref("rooms/" + currentRoomCode + "/players/" + myPlayerId).update({
-          skipTurn: false
-        });
-        await db.ref("rooms/" + currentRoomCode).update({
-          turnIndex: nextTurn,
-          noticeMsg: "💤 " + me.name + " は1回休みでした！"
-        });
+        const nextTurn = getNextUnfinishedTurnIndex(playerList, roomState.turnIndex || 0, lastIndex, myPlayerId, false);
+        await db.ref("rooms/" + currentRoomCode + "/players/" + myPlayerId).update({ skipTurn: false });
+        await db.ref("rooms/" + currentRoomCode).update({ turnIndex: nextTurn, noticeMsg: "💤 " + me.name + " は1回休みでした！" });
         return;
       }
 
-      const rollBtn = document.getElementById("btn-roll");
-      rollBtn.disabled = true;
+      document.getElementById("btn-roll").disabled = true;
       document.getElementById("dice-view").classList.add("rolling");
 
       setTimeout(async () => {
         document.getElementById("dice-view").classList.remove("rolling");
         const roll = Math.floor(Math.random() * 3) + 1;
-
         const nextPos = Math.min((me.position || 0) + roll, lastIndex);
         const reachedGoal = nextPos >= lastIndex;
         const landedTile = board[nextPos];
 
-        /* ゴール到達時の順位ボーナス計算 */
-        let goalRank = null;
-        let goalBonus = 0;
+        let goalRank = null, goalBonus = 0;
         if (reachedGoal) {
-          const alreadyFinishedCount = playerList.filter(p => p.id !== myPlayerId && (p.finished || (p.position || 0) >= lastIndex)).length;
-          goalRank = alreadyFinishedCount + 1;
+          goalRank = playerList.filter(p => p.id !== myPlayerId && (p.finished || (p.position || 0) >= lastIndex)).length + 1;
           goalBonus = getGoalBonusByRank(goalRank);
         }
 
-        const basePoints = landedTile ? (landedTile.points || 0) : 0;
-        const newScore = (me.score || 0) + basePoints + goalBonus;
+        const newScore = (me.score || 0) + (landedTile ? (landedTile.points || 0) : 0) + goalBonus;
         const willSkip = !reachedGoal && landedTile && landedTile.effect === "skip";
 
         await db.ref("rooms/" + currentRoomCode + "/players/" + myPlayerId).update({
-          position: nextPos,
-          score: newScore,
-          finished: reachedGoal,
-          goalRank: goalRank,
-          skipTurn: willSkip
+          position: nextPos, score: newScore, finished: reachedGoal, goalRank, skipTurn: willSkip
         });
-
         await db.ref("rooms/" + currentRoomCode).update({
-          diceValue: roll,
-          noticeMsg: "",
-          activeModal: {
-            tileIndex: nextPos,
-            playerId: myPlayerId,
-            playerName: me.name,
-            roll: roll,
-            isGoal: reachedGoal,
-            goalRank: goalRank,
-            goalBonus: goalBonus
-          }
+          diceValue: roll, noticeMsg: "",
+          activeModal: { tileIndex: nextPos, playerId: myPlayerId, playerName: me.name, roll, isGoal: reachedGoal, goalRank, goalBonus }
         });
       }, 450);
     }
 
     async function closeSyncedModal() {
       const playersObj = roomState.players || {};
-      const playerList = Object.entries(playersObj)
-        .map(([id, val]) => ({ id, ...val }))
-        .sort((a, b) => a.order - b.order);
-
+      const playerList = Object.entries(playersObj).map(([id, val]) => ({ id, ...val })).sort((a, b) => a.order - b.order);
       const board = roomState.board || [];
       const lastIndex = board.length - 1;
-      const currentTurn = roomState.turnIndex || 0;
       const mInfo = roomState.activeModal;
       const me = playersObj[myPlayerId];
 
@@ -1700,7 +1218,6 @@
       let finalSkipTurn = me ? Boolean(me.skipTurn) : false;
       let moveNotice = "";
 
-      /* 進む・戻るマスの追加移動処理 */
       if (mInfo && !mInfo.isGoal && board[mInfo.tileIndex]) {
         const landedTile = board[mInfo.tileIndex];
         if (landedTile.effect === "move" && landedTile.moveSteps) {
@@ -1709,43 +1226,27 @@
             finalPos = movedPos;
             const destTile = board[finalPos];
             const reachedGoalByMove = finalPos >= lastIndex;
-
             let moveBonus = 0;
             if (reachedGoalByMove && !finalFinished) {
-              const alreadyFinishedCount = playerList.filter(p => p.id !== myPlayerId && (p.finished || (p.position || 0) >= lastIndex)).length;
-              finalGoalRank = alreadyFinishedCount + 1;
+              finalGoalRank = playerList.filter(p => p.id !== myPlayerId && (p.finished || (p.position || 0) >= lastIndex)).length + 1;
               moveBonus = getGoalBonusByRank(finalGoalRank);
               finalFinished = true;
             }
-
-            const destPts = destTile ? (destTile.points || 0) : 0;
-            finalScore += destPts + moveBonus;
-            if (!finalFinished && destTile && destTile.effect === "skip") {
-              finalSkipTurn = true;
-            }
-
+            finalScore += (destTile ? (destTile.points || 0) : 0) + moveBonus;
+            if (!finalFinished && destTile && destTile.effect === "skip") finalSkipTurn = true;
             moveNotice = landedTile.moveSteps > 0
               ? ("🚀 " + me.name + " がさらに" + landedTile.moveSteps + "マス進んで「" + (destTile?.title || "") + "」へ！")
               : ("↩️ " + me.name + " が" + Math.abs(landedTile.moveSteps) + "マス戻って「" + (destTile?.title || "") + "」へ！");
 
             await db.ref("rooms/" + currentRoomCode + "/players/" + myPlayerId).update({
-              position: finalPos,
-              score: finalScore,
-              finished: finalFinished,
-              goalRank: finalGoalRank,
-              skipTurn: finalSkipTurn
+              position: finalPos, score: finalScore, finished: finalFinished, goalRank: finalGoalRank, skipTurn: finalSkipTurn
             });
           }
         }
       }
 
-      const nextTurn = getNextUnfinishedTurnIndex(playerList, currentTurn, lastIndex, myPlayerId, finalFinished);
-
-      await db.ref("rooms/" + currentRoomCode).update({
-        activeModal: null,
-        turnIndex: nextTurn,
-        noticeMsg: moveNotice
-      });
+      const nextTurn = getNextUnfinishedTurnIndex(playerList, roomState.turnIndex || 0, lastIndex, myPlayerId, finalFinished);
+      await db.ref("rooms/" + currentRoomCode).update({ activeModal: null, turnIndex: nextTurn, noticeMsg: moveNotice });
     }
 
     function openLocalPreviewModal(tile, photoUrl, isGoalTile) {
@@ -1762,7 +1263,8 @@
       const missionEl = document.getElementById("modal-mission");
       if (tile.mission) {
         const icon = tile.type === "quiz" ? "❓" : "🤸";
-        missionEl.innerHTML = icon + " <strong>チャレンジ:</strong> " + escapeHtml(tile.mission);
+        const label = tile.type === "quiz" ? "クイズ" : "ポーズお題";
+        missionEl.innerHTML = icon + " <strong>" + label + ":</strong> " + escapeHtml(tile.mission);
         missionEl.style.display = "block";
       } else {
         missionEl.style.display = "none";
@@ -1775,9 +1277,7 @@
         effectEl.style.display = "block";
       } else if (tile.effect === "move" && tile.moveSteps) {
         effectEl.className = "modal-effect-box";
-        effectEl.innerText = tile.moveSteps > 0
-          ? ("🚀 止まるとさらに " + tile.moveSteps + "マス進みます")
-          : ("↩️ 止まると " + Math.abs(tile.moveSteps) + "マス戻ります");
+        effectEl.innerText = tile.moveSteps > 0 ? ("🚀 止まるとさらに " + tile.moveSteps + "マス進みます") : ("↩️ 止まると " + Math.abs(tile.moveSteps) + "マス戻ります");
         effectEl.style.display = "block";
       } else {
         effectEl.style.display = "none";
@@ -1791,9 +1291,7 @@
         bonusEl.style.display = "none";
       }
 
-      document.getElementById("modal-pts").innerText = isGoalTile
-        ? ("基本 +" + tile.points + " pt ＋ 順位ボーナス")
-        : ((tile.points >= 0 ? "+" : "") + tile.points + " pt");
+      document.getElementById("modal-pts").innerText = isGoalTile ? ("基本 +" + tile.points + " pt ＋ 順位ボーナス") : ((tile.points >= 0 ? "+" : "") + tile.points + " pt");
 
       const closeBtn = document.getElementById("btn-close-modal");
       closeBtn.style.display = "block";
